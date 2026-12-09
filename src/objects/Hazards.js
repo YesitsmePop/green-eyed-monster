@@ -29,10 +29,12 @@ export default class Hazards {
     const kind = Phaser.Utils.Array.GetRandom(this.data.hazards);
     const h = this.group.get(x, y, kind);
     if (!h) return;
-    this.scene.tweens.add({ targets: this.scene.iago, angle: 9, yoyo: true, duration: 110 }); // Iago's throwing motion
+    this.scene.iagoThrow();
     h.enableBody(true, x, y, true, true);
-    h.setTexture(kind).setDepth(5).setAlpha(1).setAngle(0).setVelocity(0, 0);
-    h.body.setSize(h.width * 0.75, h.height * 0.75, true);
+    h.anims.stop();
+    h.setTexture(kind).setScale(0.5).setDepth(5).setAlpha(1).setAngle(0).setVelocity(0, 0);
+    if (this.scene.anims.exists(kind)) h.play(kind);
+    h.body.setSize(h.width * 0.6, h.height * 0.6, true);
     h.kind = kind;
     h.phase = Math.random() * 6;
     h.landed = false;

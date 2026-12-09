@@ -17,7 +17,12 @@ export default {
       note: 'Iago "warns" Othello against jealousy, planting it as he speaks.',
     },
   ],
-  platforms: [[0, 520, 960], [0, 420, 860], [100, 320, 860], [0, 220, 860], [380, 120, 400]],
+  taunts: [
+    { text: '"Reputation is an idle and most false imposition."', cite: '2.3' },
+    { text: '"Men should be what they seem."', cite: '3.3' },
+  ],
+  lanterns: [[480, 420]], // Emilia's truth
+  platforms: [[0, 520, 960], [0, 420, 900], [100, 320, 860], [0, 220, 860], [380, 120, 400]],
   ladders: [[800, 420, 520], [880, 320, 420], [150, 220, 320], [560, 120, 220]],
   othello: [60, 520],
   desdemona: [740, 120],

@@ -1,0 +1,282 @@
+{
+ "frame": [
+  120,
+  144
+ ],
+ "sheets": {
+  "othello-t0": {
+   "idle": {
+    "start": 0,
+    "end": 5,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "start": 6,
+    "end": 13,
+    "fps": 14,
+    "loop": true
+   },
+   "climb": {
+    "start": 14,
+    "end": 21,
+    "fps": 9,
+    "loop": true
+   },
+   "jump": {
+    "start": 22,
+    "end": 23,
+    "fps": 4,
+    "loop": false
+   },
+   "throw": {
+    "start": 24,
+    "end": 28,
+    "fps": 14,
+    "loop": false
+   },
+   "hurt": {
+    "start": 29,
+    "end": 29,
+    "fps": 1,
+    "loop": false
+   }
+  },
+  "othello-t1": {
+   "idle": {
+    "start": 0,
+    "end": 5,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "start": 6,
+    "end": 13,
+    "fps": 14,
+    "loop": true
+   },
+   "climb": {
+    "start": 14,
+    "end": 21,
+    "fps": 9,
+    "loop": true
+   },
+   "jump": {
+    "start": 22,
+    "end": 23,
+    "fps": 4,
+    "loop": false
+   },
+   "throw": {
+    "start": 24,
+    "end": 28,
+    "fps": 14,
+    "loop": false
+   },
+   "hurt": {
+    "start": 29,
+    "end": 29,
+    "fps": 1,
+    "loop": false
+   }
+  },
+  "othello-t2": {
+   "idle": {
+    "start": 0,
+    "end": 5,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "start": 6,
+    "end": 13,
+    "fps": 14,
+    "loop": true
+   },
+   "climb": {
+    "start": 14,
+    "end": 21,
+    "fps": 9,
+    "loop": true
+   },
+   "jump": {
+    "start": 22,
+    "end": 23,
+    "fps": 4,
+    "loop": false
+   },
+   "throw": {
+    "start": 24,
+    "end": 28,
+    "fps": 14,
+    "loop": false
+   },
+   "hurt": {
+    "start": 29,
+    "end": 29,
+    "fps": 1,
+    "loop": false
+   }
+  },
+  "othello-t3": {
+   "idle": {
+    "start": 0,
+    "end": 5,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "start": 6,
+    "end": 13,
+    "fps": 14,
+    "loop": true
+   },
+   "climb": {
+    "start": 14,
+    "end": 21,
+    "fps": 9,
+    "loop": true
+   },
+   "jump": {
+    "start": 22,
+    "end": 23,
+    "fps": 4,
+    "loop": false
+   },
+   "throw": {
+    "start": 24,
+    "end": 28,
+    "fps": 14,
+    "loop": false
+   },
+   "hurt": {
+    "start": 29,
+    "end": 29,
+    "fps": 1,
+    "loop": false
+   }
+  },
+  "othello-t4": {
+   "idle": {
+    "start": 0,
+    "end": 5,
+    "fps": 5,
+    "loop": true
+   },
+   "run": {
+    "start": 6,
+    "end": 13,
+    "fps": 14,
+    "loop": true
+   },
+   "climb": {
+    "start": 14,
+    "end": 21,
+    "fps": 9,
+    "loop": true
+   },
+   "jump": {
+    "start": 22,
+    "end": 23,
+    "fps": 4,
+    "loop": false
+   },
+   "throw": {
+    "start": 24,
+    "end": 28,
+    "fps": 14,
+    "loop": false
+   },
+   "hurt": {
+    "start": 29,
+    "end": 29,
+    "fps": 1,
+    "loop": false
+   }
+  },
+  "iago-t0": {
+   "idle": {
+    "start": 0,
+    "end": 5,
+    "fps": 5,
+    "loop": true
+   },
+   "throw": {
+    "start": 6,
+    "end": 10,
+    "fps": 14,
+    "loop": false
+   },
+   "walk": {
+    "start": 11,
+    "end": 18,
+    "fps": 9,
+    "loop": true
+   },
+   "climb": {
+    "start": 19,
+    "end": 26,
+    "fps": 9,
+    "loop": true
+   },
+   "kneel": {
+    "start": 27,
+    "end": 27,
+    "fps": 1,
+    "loop": false
+   }
+  },
+  "desdemona-t0": {
+   "idle": {
+    "start": 0,
+    "end": 5,
+    "fps": 5,
+    "loop": true
+   }
+  }
+ },
+ "props": {
+  "cask": {
+   "w": 64,
+   "h": 64,
+   "frames": 1,
+   "fps": 1
+  },
+  "handkerchief": {
+   "w": 64,
+   "h": 64,
+   "frames": 6,
+   "fps": 8
+  },
+  "sword": {
+   "w": 32,
+   "h": 128,
+   "frames": 1,
+   "fps": 1
+  },
+  "whisper": {
+   "w": 64,
+   "h": 64,
+   "frames": 4,
+   "fps": 6
+  },
+  "lantern": {
+   "w": 48,
+   "h": 64,
+   "frames": 3,
+   "fps": 8
+  },
+  "candle": {
+   "w": 32,
+   "h": 64,
+   "frames": 4,
+   "fps": 8
+  },
+  "desdemona-dead": {
+   "w": 240,
+   "h": 100,
+   "frames": 1,
+   "fps": 1
+  }
+ }
+}

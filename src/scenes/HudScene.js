@@ -13,7 +13,7 @@ export default class HudScene extends Phaser.Scene {
     this.lives = this.add.text(16, 34, '', { ...FONT, fontSize: '22px', color: '#e0505a' });
     this.add.text(WIDTH - 216, 10, 'JEALOUSY', { ...FONT, fontSize: '14px', color: '#8fe08f' });
     this.bar = this.add.graphics();
-    this.hint = this.add.text(WIDTH / 2, 516, '', { ...FONT, fontSize: '14px', color: '#b8b2a0' }).setOrigin(0.5);
+    this.hint = this.add.text(WIDTH / 2, 516, '', { ...FONT, fontSize: '14px', color: '#e8e2d0', stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5);
     this.status = this.add.text(WIDTH / 2, 12, '', { ...FONT, fontSize: '20px', color: '#ffb0ff' }).setOrigin(0.5, 0);
   }
 
@@ -27,6 +27,6 @@ export default class HudScene extends Phaser.Scene {
     this.bar.fillStyle(JEALOUS_GREEN).fillRect(WIDTH - 214, 32, 196 * s.jealousy, 8);
     this.hint.setText(rev ? 'SPACE throw sword   ← → move   (M mute)' : '← → move   ↑ ↓ climb   SPACE jump   (M mute)');
     const confused = s.player && this.time.now < s.player.confusedUntil;
-    this.status.setText(rev ? `Iago’s wounds: ${s.wounds}/${WOUNDS_TO_STOP_IAGO}` : confused ? 'False proof! Controls reversed' : '');
+    this.status.setText(rev ? `Iago’s wounds: ${s.wounds}/${WOUNDS_TO_STOP_IAGO}` : confused ? 'False proof! Controls reversed' : s.player && this.time.now < s.revealUntil ? 'Emilia’s truth: the false stands revealed' : '');
   }
 }

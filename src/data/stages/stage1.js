@@ -24,6 +24,10 @@ export default {
       note: 'Reunited with Desdemona in Cyprus, Othello is at the height of his happiness.',
     },
   ],
+  taunts: [ // Iago's own lines. Verify wording against the Folger edition.
+    { text: '"I am not what I am."', cite: '1.1' },
+    { text: '"Put money in thy purse."', cite: '1.3' },
+  ],
   platforms: [[0, 520, 960], [80, 420, 880], [0, 320, 860], [100, 220, 860], [300, 120, 360]],
   ladders: [[880, 420, 520], [150, 320, 420], [800, 220, 320], [480, 120, 220]],
   othello: [60, 520],

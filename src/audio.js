@@ -59,6 +59,8 @@ const SFX = {
   throw: () => noise(0.15, 0.15, 2500),
   stab: () => { noise(0.12, 0.25, 1500); tone(700, 0.1, 'square', 0.1, 200); },
   card: () => tone(330, 0.12, 'triangle', 0.08),
+  pickup: () => [660, 880, 1320].forEach((f, i) => tone(f, 0.3, 'sine', 0.1, 0, i * 0.08)),
+  vanish: () => { tone(500, 0.5, 'sine', 0.1, 120); noise(0.4, 0.06, 4000); },
 };
 
 export const sfx = (name) => SFX[name]?.();

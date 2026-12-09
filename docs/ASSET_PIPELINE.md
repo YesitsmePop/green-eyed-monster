@@ -56,3 +56,22 @@ The file name (without `.png`) is the key used in code.
 - Only final, game-ready files go in `public/assets/`.
 - Don't commit `art/renders/` (it's in `.gitignore`).
 - Two people editing the same `.blend` = a conflict git can't merge. Agree who owns which file (see [TASKS.md](TASKS.md)).
+
+## Blender CLI pipeline (what is actually used)
+
+The Blender MCP was not running, so all art is scripted and rendered headless with Blender 5.3. Anyone can reproduce it:
+
+```
+art/build_characters.sh   # Othello x5 tiers, Iago, Desdemona -> public/assets/sprites/*.png (120x144 frames, 2x rendered)
+art/build_props.sh        # cask, handkerchief, sword, whisper, lantern, candle, desdemona-dead
+art/build_env.sh          # ledge/ladder tiles + 5 stage backdrops (far .jpg, mid/fore .png) -> public/assets/bg/
+python art/make_manifest.py   # writes sprites/manifest.json (frame ranges, fps), read by src/sprites.js
+```
+
+Set `BLENDER=` if Blender is not at the default Windows path (`art/run.sh`). Scripts live in `art/scripts/` (`common.py` toon/outline helpers, `characters.py`, `props.py`, `environment.py`, `pack.py`). Renders are git-ignored in `art/renders/`.
+
+**Style:** Eevee cel-shading (3-step toon ramp, tinted shadows, inverted-hull outline). **Sprite contract:** feet on the bottom row, frame width camera-centred so `flipX` mirrors correctly, default facing right.
+
+**Depiction rule:** Othello's skin and features never change between tiers. Jealousy shows only through glowing green eyes, glowing veins, cloak colour/lining, posture and wisps. No claws, spikes or horns.
+
+**Backdrops** are three parallax layers per stage (far, mid, fore) swayed by player x in `StageScene`.

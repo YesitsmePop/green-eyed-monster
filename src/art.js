@@ -2,7 +2,7 @@
 // Real Blender sprites replace any of these by loading an image with the same key (see ASSET_PIPELINE.md).
 const CLOAK = [0x24407a, 0x2a4a6a, 0x2c4a45, 0x233b2c, 0x16301a];
 const TRIM = [0xd4af37, 0xc4b040, 0xa8b040, 0x7fb040, 0x5fff4a];
-const SKIN = [0x6b4226, 0x6b4a2a, 0x5e4a2a, 0x4f5430, 0x3f5f2a];
+const SKIN = [0x6b4226, 0x6b4226, 0x6b4226, 0x6b4226, 0x6b4226]; // never changes: the transformation is jealousy, not his body
 const EYE = [0xffffff, 0xe8ffe0, 0xaaff90, 0x7cff5a, 0x4dff3a];
 
 const make = (scene, key, w, h, draw) => {
@@ -20,12 +20,6 @@ function othello(g, tier) {
   g.fillStyle(CLOAK[tier]).fillRect(10, 22 + hunch, 20, 28);
   g.fillStyle(TRIM[tier]).fillRect(10, 22 + hunch, 20, 3).fillRect(18, 25, 4, 25); // gold trim, sash
   g.fillStyle(SKIN[tier]).fillRect(5, 28 + hunch, 5, 16).fillRect(30, 28 + hunch, 5, 16); // arms
-  if (tier === 4) {
-    g.fillStyle(0xccffcc); // claws
-    for (const x of [4, 6, 8]) g.fillTriangle(x, 44, x + 2, 44, x + 1, 52);
-    for (const x of [31, 33, 35]) g.fillTriangle(x, 44, x + 2, 44, x + 1, 52);
-    g.fillStyle(0x0d200d).fillTriangle(8, 22, 2, 14, 13, 24).fillTriangle(32, 22, 38, 14, 27, 24); // shoulder spikes
-  }
   g.fillStyle(SKIN[tier]).fillCircle(20 + hunch, 14 + hunch, 9); // head
   g.fillStyle(0x15110d).fillRect(11 + hunch, 4 + hunch, 18, 5); // hair
   g.fillStyle(EYE[tier]).fillEllipse(16 + hunch, 14 + hunch, 5, 4).fillEllipse(24 + hunch, 14 + hunch, 5, 4);
@@ -147,5 +141,4 @@ export function makeTextures(scene) {
   make(scene, 'glow', 64, 64, glow);
   make(scene, 'platform', 32, 16, platform);
   make(scene, 'ladder', 24, 32, ladder);
-  for (let i = 0; i < 5; i++) make(scene, `bg-${i}`, 960, 540, (g) => backdrop(g, i));
 }

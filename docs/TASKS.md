@@ -40,3 +40,13 @@ Days 1–7 **code** is done with placeholder art/sound: movement, ladders, lives
 ## Not doing
 
 Touch controls, high scores, save games, settings, extra stages.
+
+
+## Visual + depth pass (done)
+- [x] Blender sprites for all characters/props, 5 parallax backdrops, ledge/ladder tiles
+- [x] Animated sprites wired in (Boot manifest loader, Player/Iago/Desdemona)
+- [x] Particles (dust, bursts, ambient motes), hit flash, Iago taunts (verify quotes)
+- [x] Emilia's truth lanterns + phantom ladders (stages 3-4), slowing whispers
+- [x] `npm test` layout check
+- [ ] Hand-play every stage start to finish; tune difficulty
+- [ ] Verify all quotes against the Folger edition
