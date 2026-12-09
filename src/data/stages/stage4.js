@@ -3,8 +3,11 @@ export default {
   title: 'Put Out the Light',
   tier: 3,
   mode: 'climb',
+  dark: true, // only a candle-lit circle around Othello is visible
+  // Shown after Desdemona is reached, instead of a happy ending. Verify quote against Folger.
+  outro: [{ text: '"Put out the light, and then put out the light."', cite: '5.2', note: 'He reaches her bedside. The light goes out.' }],
   hazards: ['cask', 'whisper', 'handkerchief'],
-  spawnEveryMs: 1600,
+  spawnEveryMs: 1900,
   story: [
     {
       text: '"They are not ever jealous for the cause, / But jealous for they\'re jealous. It is a monster / Begot upon itself, born on itself."',

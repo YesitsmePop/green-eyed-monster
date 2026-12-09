@@ -1,11 +1,13 @@
 import * as Phaser from 'phaser';
-import { WIDTH, HEIGHT } from './config.js';
+import { WIDTH, HEIGHT, DEBUG } from './config.js';
+import { toggleMute } from './audio.js';
 import BootScene from './scenes/BootScene.js';
 import TitleScene from './scenes/TitleScene.js';
 import StoryScene from './scenes/StoryScene.js';
 import StageScene from './scenes/StageScene.js';
+import HudScene from './scenes/HudScene.js';
 
-new Phaser.Game({
+const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
   width: WIDTH,
@@ -13,5 +15,8 @@ new Phaser.Game({
   backgroundColor: '#0d0d12',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   physics: { default: 'arcade', arcade: { gravity: { y: 900 } } },
-  scene: [BootScene, TitleScene, StoryScene, StageScene],
+  scene: [BootScene, TitleScene, StoryScene, StageScene, HudScene],
 });
+
+addEventListener('keydown', (e) => e.code === 'KeyM' && toggleMute());
+if (DEBUG) window.game = game; // for console poking: game.scene.getScene('Stage')

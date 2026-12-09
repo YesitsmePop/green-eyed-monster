@@ -8,6 +8,10 @@ Two people, split by **what files you own**, so you rarely edit the same file.
 
 Swap the names in as you like. Work on a branch, open a pull request, the other person merges.
 
+## Status
+
+Days 1–7 **code** is done with placeholder art/sound: movement, ladders, lives, casks/whispers/handkerchief, tier effects (green creep, dark stage 4), stage 5 reversal, story cards, title, ending, synth music/SFX. **Still open:** quote verification, real Blender art, real audio (optional), tuning each stage's layout/difficulty by playtesting.
+
 ## Must-have (in this order)
 
 | Day | Person A — Code | Person B — Art / Sound / Story |

@@ -48,7 +48,10 @@ docs/                       these docs
 .github/workflows/deploy.yml  builds and publishes to GitHub Pages
 ```
 
-New code (player, hazards) goes in `src/objects/` when you write it, e.g. `Player.js`, `Hazards.js`.
+`src/objects/Player.js` (run/jump/climb, eye glow, confusion) and `Hazards.js` (pooled casks, whispers, handkerchiefs).
+`src/scenes/HudScene.js` is an overlay scene (lives, jealousy bar) so the stage's darkness/green filters don't dim it.
+`src/art.js` draws every placeholder sprite and backdrop in code; `src/audio.js` synthesizes all sound and music (Web Audio, no files).
+Stage 5 logic (sword throwing, Iago climbing) lives in `StageScene.js`. Phaser 4 gotchas: use `group.getChildren().forEach`, and `overlap(sprite, group)` calls back `(sprite, groupChild)`.
 
 ## Scene flow
 

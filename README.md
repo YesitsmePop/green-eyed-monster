@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Open the URL it prints. Press **N** in a stage to skip it (stub until gameplay is built).
+Open the URL it prints. Add `?debug` to the URL for cheats: **N** skips the stage, **K** loses a life, and `window.game` is exposed for poking in the console.
 
 ## Docs
 

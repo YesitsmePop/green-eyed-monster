@@ -1,8 +1,8 @@
 # Asset Pipeline
 
-The game runs **right now with placeholder rectangles** (made in `BootScene`). Real art replaces a
-placeholder just by dropping a PNG with the same key name into `public/assets/sprites/` and adding
-one `this.load` line in `BootScene`.
+The game runs **right now with placeholder art drawn in code** (`src/art.js`) and **synthesized sound** (`src/audio.js`). Real art replaces a
+placeholder just by dropping a PNG with the same key name (e.g. `othello-t2`, `cask`, `bg-3`) into `public/assets/sprites/` and adding
+one `this.load` line in `BootScene.preload`. Note the code assumes Othello frames are single 40×64 images; animated sheets need `Player.js` changes.
 
 ## Blender → sprites (with Blender MCP)
 
