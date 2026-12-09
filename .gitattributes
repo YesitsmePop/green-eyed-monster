@@ -5,3 +5,5 @@
 *.mp3 binary
 *.ogg binary
 *.glb binary
+*.sh text eol=lf
+*.py text eol=lf
