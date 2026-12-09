@@ -1,0 +1,6 @@
+node_modules/
+dist/
+art/renders/
+*.blend1
+.DS_Store
+Thumbs.db

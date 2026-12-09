@@ -1,0 +1,38 @@
+# Task Plan (~10 days)
+
+Two people, split by **what files you own**, so you rarely edit the same file.
+
+- **Person A — Code:** `src/scenes/`, `src/objects/`, `src/config.js`.
+- **Person B — Art, sound, story:** `art/`, `public/assets/`, `CREDITS.md`, the `story` text in `src/data/stages/`, `docs/LITERARY_RATIONALE.md`.
+- Stage layouts (`platforms`, `ladders`) in `src/data/stages/`: Person A, because they need playtesting.
+
+Swap the names in as you like. Work on a branch, open a pull request, the other person merges.
+
+## Must-have (in this order)
+
+| Day | Person A — Code | Person B — Art / Sound / Story |
+|---|---|---|
+| 1 | Player: run, jump, gravity, land on platforms | Verify all quotes on Folger, add line numbers; write story cards for all 5 stages |
+| 2 | Ladders/climbing; lives; reaching goal → next stage | Othello tier 0 model + run/idle sprites; set up the shared camera/light rig |
+| 3 | Wine casks: Iago throws, they roll along platforms and drop through gaps to the next one (pooled) | Iago + Desdemona sprites; cask sprite |
+| 4 | Whispers (wavy path), handkerchief (flips controls 2 s) | Othello tiers 1–2 (eye glow, posture) |
+| 5 | Tier effects: camera vignette/green per stage + creep over time; stage 4 darkness | Othello tiers 3–4; handkerchief, whisper, sword sprites |
+| 6 | Stage 5 reversal: move along the top, throw swords, Iago climbs, can't die | Backgrounds 1–5; tiles |
+| 7 | Load real art in Boot; animations; build all 5 layouts | Music + SFX, `CREDITS.md` |
+| 8 | Sounds hooked up; title + ending screens | Playtest every stage, list bugs |
+| 9 | Bug fixes, difficulty tuning | Presentation / write-up from LITERARY_RATIONALE.md |
+| 10 | **Freeze.** Only fixes. Check the live GitHub Pages link on a school computer. | Rehearse |
+
+## Cut line — drop these first if behind
+
+1. Separate music per stage (use one track for all).
+2. Backgrounds (use a flat color per stage).
+3. Tiers 1 and 3 as separate models (reuse 0/2/4 with the in-game green filter doing the in-between).
+4. Whisper hazard (keep casks + handkerchief).
+5. Animations beyond run + idle.
+
+**Never cut:** all 5 stages playable, the transformation, story cards, the stage-5 reversal. Those *are* the argument.
+
+## Not doing
+
+Touch controls, high scores, save games, settings, extra stages.

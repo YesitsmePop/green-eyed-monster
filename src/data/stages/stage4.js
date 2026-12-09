@@ -1,0 +1,25 @@
+// Quotes: verify wording + add line numbers from the Folger edition (see docs/LITERARY_RATIONALE.md).
+export default {
+  title: 'Put Out the Light',
+  tier: 3,
+  mode: 'climb',
+  hazards: ['cask', 'whisper', 'handkerchief'],
+  spawnEveryMs: 1600,
+  story: [
+    {
+      text: '"They are not ever jealous for the cause, / But jealous for they\'re jealous. It is a monster / Begot upon itself, born on itself."',
+      cite: '3.4',
+      note: 'Emilia sees that jealousy needs no reason to grow.',
+    },
+    {
+      text: '"Work on, / My medicine, work!"',
+      cite: '4.1',
+      note: 'Othello collapses in a fit. Iago watches his poison take hold. Night falls on the bedchamber.',
+    },
+  ],
+  platforms: [[0, 520, 960], [0, 420, 880], [80, 320, 880], [0, 220, 880], [560, 120, 400]],
+  ladders: [[160, 420, 520], [820, 320, 420], [140, 220, 320], [780, 120, 220]],
+  othello: [60, 520],
+  desdemona: [880, 120],
+  iago: [600, 120],
+};
