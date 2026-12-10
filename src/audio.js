@@ -77,27 +77,82 @@ const SFX = {
 
 export const sfx = (name, ...args) => SFX[name]?.(...args);
 
-// Music: a looping bass + arpeggio. Brighter at tier 0, slower, lower and more dissonant each tier.
-const MAJOR = [0, 4, 7, 12, 7, 4, 9, 7];
-const MINOR = [0, 3, 7, 12, 7, 3, 8, 7];
-const DISS = [0, 1, 6, 7, 6, 1, 11, 6];
+// Music: a small look-ahead sequencer (notes are scheduled against the audio clock, so they don't jitter
+// on slow machines). One song per tier: bright and major in Cyprus, then slower, minor, and finally a
+// dissonant heartbeat by the end. Chords are [semitones above the key, quality].
+const CHORD = { M: [0, 4, 7], m: [0, 3, 7], d: [0, 3, 6] };
+const SONGS = [
+  { bpm: 100, key: 0, prog: [[0, 'M'], [7, 'M'], [9, 'm'], [5, 'M']], arp: 'triangle', hat: true, kick: true },
+  { bpm: 94, key: -3, prog: [[0, 'm'], [8, 'M'], [3, 'M'], [10, 'M']], arp: 'triangle', hat: true, kick: true },
+  { bpm: 88, key: -5, prog: [[0, 'm'], [5, 'm'], [8, 'M'], [7, 'M']], arp: 'sawtooth', hat: true },
+  { bpm: 76, key: -6, prog: [[0, 'm'], [1, 'M'], [0, 'm'], [6, 'd']], arp: 'sine', heart: true },
+  { bpm: 66, key: -8, prog: [[0, 'd'], [1, 'd'], [0, 'd'], [11, 'd']], arp: 'sawtooth', heart: true },
+];
+const ARP = [0, 1, 2, 3, 2, 1, 2, 1]; // chord-tone index per eighth note (3 = root an octave up)
+let music;
+
+// One note on the music bus with a soft attack (for pads) or a pluck (attack 0).
+function note(freq, at, dur, type, vol, attack = 0.005) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, at);
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.linearRampToValueAtTime(vol, at + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  o.connect(g).connect(music);
+  o.start(at);
+  o.stop(at + dur + 0.05);
+}
+
+function hat(at, vol) {
+  const n = Math.floor(ctx.sampleRate * 0.04), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  src.buffer = buf;
+  f.type = 'highpass';
+  f.frequency.value = 7000;
+  g.gain.value = vol;
+  src.connect(f).connect(g).connect(music);
+  src.start(at);
+}
+
+function kick(at, vol) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.setValueAtTime(110, at);
+  o.frequency.exponentialRampToValueAtTime(40, at + 0.14);
+  g.gain.setValueAtTime(vol, at);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + 0.18);
+  o.connect(g).connect(music);
+  o.start(at);
+  o.stop(at + 0.2);
+}
+
+function playStep(song, step, at, eighth) {
+  const pos = step % 8, [r, q] = song.prog[Math.floor(step / 8) % song.prog.length];
+  const base = 130.81 * Math.pow(2, (song.key + r) / 12); // C3 shifted to the chord root
+  const tones = [...CHORD[q].map((i) => base * Math.pow(2, i / 12)), base * 2];
+  if (pos === 0) {
+    for (const f of tones.slice(0, 3)) note(f, at, eighth * 8, 'triangle', 0.022, 0.4); // pad
+    note(base / 2, at, eighth * 3.5, 'sine', 0.11); // bass
+  }
+  if (pos === 4) note(tones[2] / 2, at, eighth * 3.5, 'sine', 0.08); // bass on the fifth
+  note(tones[ARP[pos]] * 2, at, eighth * 0.9, song.arp, song.arp === 'sawtooth' ? 0.022 : 0.035);
+  if (song.hat && pos % 2) hat(at, 0.025);
+  if (song.kick && pos % 4 === 0) kick(at, 0.1);
+  if (song.heart && (pos === 0 || pos === 1)) kick(at + (pos ? eighth * 0.1 : 0), pos ? 0.08 : 0.13); // lub-dub
+}
 
 export function startMusic(tier) {
   if (!ctx || tier === musicTier) return;
+  stopMusic();
   musicTier = tier;
-  clearInterval(timer);
-  const scale = tier === 0 ? MAJOR : tier < 3 ? MINOR : DISS;
-  const root = 196 * Math.pow(2, -tier / 12);
-  const ms = 190 + tier * 35;
+  if (!music) { music = ctx.createGain(); music.gain.value = 0.9; music.connect(master); }
+  const song = SONGS[Math.max(0, Math.min(4, tier))], eighth = 30 / song.bpm;
+  let next = ctx.currentTime + 0.1;
   step = 0;
   timer = setInterval(() => {
-    const s = scale[step % 8];
-    const f = root * Math.pow(2, s / 12);
-    tone(f * 2, 0.22, tier < 2 ? 'triangle' : 'sawtooth', tier < 2 ? 0.06 : 0.04);
-    if (step % 4 === 0) tone(root / 2, 0.6, 'sine', 0.14);
-    if (tier >= 3 && step % 8 === 4) tone(root * 1.06, 1, 'sine', 0.05);
-    step++;
-  }, ms);
+    while (next < ctx.currentTime + 0.25) playStep(song, step++, next, eighth), next += eighth;
+  }, 50);
 }
 
 export function stopMusic() {

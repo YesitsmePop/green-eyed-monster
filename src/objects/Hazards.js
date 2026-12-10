@@ -97,6 +97,8 @@ export default class Hazards {
     const p = this.scene.player;
     const L = h.descending;
     if (L) {
+      if (this.scene.time.now < h.teeterUntil) { h.angle = Math.sin(this.scene.time.now / 25) * 14; return; } // the tell: it teeters at the top
+      if (h.body.velocity.y === 0) h.setVelocity(0, DESCEND);
       h.angle = Math.sin(h.y / 8) * 8;
       if (h.body.bottom >= L[2] - 8) { // let the floor below catch it, then roll off in a random direction
         h.descending = null;
@@ -118,8 +120,9 @@ export default class Hazards {
       const below = p.y > l[1] + 20 && Math.abs(p.x - l[0]) < 260; // Iago aims for you
       if (Math.random() < (this.data.ladderChance ?? 0.3) * (below ? 1.6 : 0.6)) {
         h.descending = l;
+        h.teeterUntil = this.scene.time.now + 260;
         h.x = l[0];
-        h.setVelocity(0, DESCEND);
+        h.setVelocity(0, 0);
         h.body.setAllowGravity(false);
       }
     }

@@ -3,6 +3,7 @@ import { WIDTH, HEIGHT, FONT } from '../config.js';
 import { sfx, startMusic } from '../audio.js';
 import STAGES from '../data/stages/index.js';
 import ENDING from '../data/ending.js';
+import { bestScore, recordScore } from '../save.js';
 
 // Story cards before stage `stage`, then starts it.
 // `outro`: show that stage's outro cards instead, then continue to the next stage's cards.
@@ -48,7 +49,10 @@ export default class StoryScene extends Phaser.Scene {
       } });
       sfx('card');
       if (isEnding && i === cards.length - 1) {
-        this.add.text(WIDTH / 2, HEIGHT - 70, `Final score ${this.registry.get('score') ?? 0}`, { ...FONT, fontSize: '18px', color: '#8a8575' }).setOrigin(0.5);
+        const score = this.registry.get('score') ?? 0;
+        const best = Math.max(bestScore(), score);
+        recordScore(score);
+        this.add.text(WIDTH / 2, HEIGHT - 70, `Final score ${score}${score >= best && score > 0 ? '  ·  a new best' : `  ·  best ${best}`}`, { ...FONT, fontSize: '18px', color: '#8a8575' }).setOrigin(0.5);
       }
     };
     show();

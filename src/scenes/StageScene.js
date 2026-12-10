@@ -5,6 +5,7 @@ import { SCALE } from '../sprites.js';
 import Player from '../objects/Player.js';
 import Hazards from '../objects/Hazards.js';
 import STAGES from '../data/stages/index.js';
+import { unlockStage } from '../save.js';
 
 const STAGE_SECONDS = 60; // green creeps up (and Iago throws faster) over this long inside a stage
 const LEDGE_H = 24;
@@ -86,6 +87,10 @@ export default class StageScene extends Phaser.Scene {
     this.bubble = this.add.text(0, 0, '', { fontFamily: 'Georgia, serif', fontSize: '15px', fontStyle: 'italic', color: '#f4e8c8',
       backgroundColor: '#000000c0', padding: { x: 10, y: 6 }, align: 'center', wordWrap: { width: 300 } }).setOrigin(0.5, 1).setDepth(40).setAlpha(0);
 
+    // Soft contact shadows: they ground the characters on the ledges.
+    const shadow = (x, y) => this.add.image(x, y + 1, 'glow').setTint(0x000000).setAlpha(0.4).setScale(0.5, 0.1).setDepth(2.5);
+    this.shadows = { player: shadow(...data.othello), iago: shadow(ix, iy) };
+    if (!reversal) shadow(dx, dy);
     const top = data.platforms[data.platforms.length - 1];
     this.player = new Player(this, ...data.othello, this.ladders, data.tier,
       reversal && { minX: top[0] + 16, maxX: top[0] + top[2] - 16 });
@@ -248,9 +253,18 @@ export default class StageScene extends Phaser.Scene {
     if (lines?.length && this.throws++ % 5 === 2) this.speak(lines[Math.floor(this.throws / 5) % lines.length]);
   }
 
+  // The bubble follows Iago as he paces, so it never covers him.
+  placeBubble() {
+    const half = this.bubble.width / 2 + 40, x = this.iago.x;
+    let side = this.bubble.getData('side');
+    if (x + side * half * 2 < 0 || x + side * half * 2 > WIDTH) side = -side; // no room on that side
+    this.bubble.setPosition(Phaser.Math.Clamp(x + side * half, half - 40, WIDTH - half + 40), this.iago.y - 12);
+  }
+
   speak({ text, cite }) {
     const side = this.goal.x > this.iago.x ? -1 : 1; // beside him, away from Desdemona, clear of the HUD
-    this.bubble.setText(`${text}  — ${cite}`).setPosition(Phaser.Math.Clamp(this.iago.x + side * 190, 160, WIDTH - 160), this.iago.y - 12);
+    this.bubble.setText(`${text}  — ${cite}`).setData('side', side);
+    this.placeBubble();
     this.tweens.killTweensOf(this.bubble);
     this.bubble.setAlpha(0);
     this.tweens.add({ targets: this.bubble, alpha: 1, duration: 250, hold: 2600, yoyo: true });
@@ -434,7 +448,7 @@ export default class StageScene extends Phaser.Scene {
     this.time.delayedCall(700, () => {
       this.candle.anims.stop();
       this.tweens.add({ targets: this.candleGlow, alpha: 0, scale: 0.3, duration: 900, ease: 'Quad.easeIn' });
-      this.tweens.add({ targets: this.goal, alpha: 0.15, duration: 1400 });
+      this.tweens.add({ targets: this.goal, alpha: 0.35, duration: 1400 });
       this.burst(this.candle.x, this.candle.y - 30, 0x888888, 6); // a thread of smoke
       sfx('snuff');
     });
@@ -447,6 +461,7 @@ export default class StageScene extends Phaser.Scene {
 
   nextScene() {
     const data = this.data_;
+    unlockStage(Math.min(STAGES.length, this.stage + 2)); // the next chapter can now be picked from the title
     this.scene.start('Story', { stage: data.outro ? this.stage : this.stage + 1, outro: !!data.outro });
   }
 
@@ -586,6 +601,18 @@ export default class StageScene extends Phaser.Scene {
     if (cask && p.grounded) this.hint('jump', 'SPACE  jump the cask!  (hold = higher)', p.x, p.y - 68, 2000);
   }
 
+  // Othello's shadow sits on the ledge below him and shrinks with height; Iago's follows him along his.
+  updateShadows() {
+    const p = this.player, { player, iago } = this.shadows;
+    let floor = Infinity;
+    for (const [x, y, w] of this.data_.platforms) if (y >= p.y - 2 && y < floor && p.x >= x && p.x <= x + w) floor = y;
+    const h = floor - p.y;
+    player.setVisible(floor < Infinity && !this.dying && !p.climbing).setPosition(p.x, floor + 1)
+      .setScale(0.5 * Math.max(0.3, 1 - h / 160), 0.1).setAlpha(0.4 * Math.max(0.2, 1 - h / 160));
+    const onLadder = this.route && Math.abs(this.iago.x - (this.route[this.leg]?.[0] ?? -1e9)) <= 3; // stage 5: hidden while he climbs
+    iago.setPosition(this.iago.x, this.iago.y + 1).setVisible(!onLadder);
+  }
+
   update(time, delta) {
     this.startedAt ??= time;
     this.drawIris();
@@ -598,6 +625,8 @@ export default class StageScene extends Phaser.Scene {
     const off = p.x - WIDTH / 2;
     for (const { img, sway } of this.layers) img.x = WIDTH / 2 - off * sway;
     p.update(time);
+    this.updateShadows();
+    if (this.bubble.alpha > 0) this.placeBubble();
     if (this.cleared) { if (this.route) return; this.updateReunion(); return; }
 
     const t = time - this.startedAt;
