@@ -6,8 +6,8 @@ export default {
   tier: 0,
   mode: 'climb',
   hazards: ['cask'],
-  spawnEveryMs: 2500,
-  ladderChance: 0.3, // how often a cask takes a ladder down (more when you're below it)
+  spawnEveryMs: 2800,
+  ladderChance: 0.25, // how often a cask takes a ladder down (more when you're below it)
   par: 40, // seconds; finishing faster earns a time bonus
   story: [
     {

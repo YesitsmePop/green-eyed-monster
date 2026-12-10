@@ -29,7 +29,7 @@ export default class StageScene extends Phaser.Scene {
     this.cleared = false;
     this.hazards = this.route = this.green = this.dark = null; // this scene object is reused between stages
     this.iagoDown = false;
-    this.startedAt = this.time.now;
+    this.startedAt = null; // set on the first update: the scene clock is stale during create() after a restart
     this.creep = 0;
     this.jealousy = 0;
     this.wounds = 0;
@@ -104,7 +104,7 @@ export default class StageScene extends Phaser.Scene {
     }
 
     // Jealousy: green vignette (grows with the tier and creeps up over the stage); stage 4 is night but for Othello's light.
-    if (data.tier > 0) this.green = this.cameras.main.filters.internal.addVignette(0.5, 0.5, 0.9, TIER_GREEN[data.tier], JEALOUS_GREEN);
+    if (data.tier > 0 && !data.dark) this.green = this.cameras.main.filters.internal.addVignette(0.5, 0.5, 0.9, TIER_GREEN[data.tier], JEALOUS_GREEN);
     if (data.dark) this.setupNight();
 
     this.scene.launch('Hud', { s: this });
@@ -126,11 +126,11 @@ export default class StageScene extends Phaser.Scene {
   // Stage 4: a dark layer with a soft hole that follows Othello. Desdemona is lit by her own candle,
   // Iago is just a pair of eyes, and hazards carry a faint glow so the stage stays fair.
   setupNight() {
-    this.dark = this.add.image(0, 0, 'darkness').setScale(4).setDepth(DARK_DEPTH).setAlpha(0.93);
+    this.dark = this.add.image(0, 0, 'darkness').setScale(4).setDepth(DARK_DEPTH).setAlpha(0.94).setTint(0x0a2410); // the night is green too
     const [dx, dy] = this.data_.desdemona;
     const side = this.data_.othello[0] < dx ? 1 : -1;
     this.goal.setDepth(DARK_DEPTH + 2).setTint(0xffd2a8);
-    this.add.image(dx + side * 26, dy, 'candle').setOrigin(0.5, 1).setScale(SCALE).setDepth(DARK_DEPTH + 2).play('candle');
+    this.add.sprite(dx + side * 26, dy, 'candle').setOrigin(0.5, 1).setScale(SCALE).setDepth(DARK_DEPTH + 2).play('candle');
     const glow = this.add.image(dx + side * 20, dy - 30, 'glow').setTint(0xffb050).setBlendMode(Phaser.BlendModes.ADD).setScale(2.2).setAlpha(0.55).setDepth(DARK_DEPTH + 1);
     this.tweens.add({ targets: glow, alpha: 0.4, scale: 2.05, yoyo: true, repeat: -1, duration: 260, ease: 'Sine.easeInOut' });
     this.iagoEyes = this.add.image(0, 0, 'glow').setTint(0xffd040).setBlendMode(Phaser.BlendModes.ADD).setScale(0.22).setDepth(DARK_DEPTH + 1);
@@ -365,6 +365,7 @@ export default class StageScene extends Phaser.Scene {
 
   update(time, delta) {
     if (this.cleared) return;
+    this.startedAt ??= time;
     const t = time - this.startedAt;
     this.creep = Math.min(1, t / (STAGE_SECONDS * 1000));
     this.jealousy = Math.min(1, (this.stage + 0.2 + this.creep * 0.7) / STAGES.length);

@@ -50,3 +50,13 @@ Touch controls, high scores, save games, settings, extra stages.
 - [x] `npm test` layout check
 - [ ] Hand-play every stage start to finish; tune difficulty
 - [ ] Verify all quotes against the Folger edition
+
+## Fun + polish pass (done)
+- [x] Jump feel: coyote time, jump buffer, variable height; softer jealousy grip curve
+- [x] Iago paces and winds up before throws; throw rate ramps within a stage
+- [x] Casks reach every floor (wall bounce, ladder slides); new stage 1–4 layouts with gaps and route choices
+- [x] Score, combos, stage tally; stage banner; title backdrop fixed
+- [x] Stage 4 night lighting (candle-lit Desdemona, Iago's eyes, glowing hazards); stage 5 aimed sword drops
+- [x] `npm test` checks reachability and cask paths
+- [ ] Hand-play every stage at human speed and tune `spawnEveryMs` / `ladderChance` / `par`
+

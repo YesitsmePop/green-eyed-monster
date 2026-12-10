@@ -81,6 +81,14 @@ Each stage is one file in `src/data/stages/`. One new idea per stage; old hazard
 - Iago **cannot be killed**. Hits only slow him ("I bleed, sir, but not killed," 5.2). After enough hits he stops and the stage ends, a hollow win.
 - **Ending cards:** Iago's refusal to speak, then Othello's final speech ("one that loved not wisely but too well").
 
+## Feel and scoring
+
+- **Controls forgive:** a short grace period to jump after running off a ledge, an early jump press is remembered, and releasing SPACE early makes a short hop.
+- **Iago is readable:** he paces his ledge and flashes/winds up before every throw. Throws speed up as a stage goes on.
+- **Casks** zigzag down the floors, bounce off the citadel walls, burst on the ground floor, and sometimes slide down a ladder (more often when you're below it).
+- **Score** (kept only for the current run, no saving): jump a cask +100 (two in one jump ×2, three ×4), Emilia's lantern +500, a sword wound on Iago +250, and a tally after stages 1–3 (time under par + lives left). Stages 4 and 5 end quietly, with no tally: there is nothing to celebrate.
+- Losing all lives restarts the stage and its score.
+
 ## Story cards
 
 Between stages: a dark card with one or two lines from the play, the act.scene citation, and a one-sentence plain-English note on what is happening. Press Enter to continue. The text lives in each stage file (`story`), so writers don't touch game code.

@@ -60,8 +60,12 @@ Boot → Title → Story(1) → Stage(1) → Story(2) → Stage(2) → … → S
 ```
 
 Scenes pass the stage index with `this.scene.start('Story', { stage: 0 })` (0 = stage 1).
-`Story` with `stage` past the last stage shows the ending cards. Nothing else is shared
-between scenes, so there is no global state to get out of sync.
+`Story` with `stage` past the last stage shows the ending cards. The only other shared value
+is the run's score in the game registry (`this.registry.get('score')`), reset on the title screen.
+
+`npm test` checks every layout: ladders join platforms, Desdemona and the lanterns can be reached
+without phantom ladders, gaps are jumpable (≤ 110 px), and a cask thrown by Iago rolls all the way
+down instead of leaving the screen. Run it after any layout change.
 
 ## Data-driven stages
 
@@ -77,7 +81,11 @@ export default {
   tier: 0,                    // Othello's look 0 (noble) … 4 (monster)
   mode: 'climb',              // 'climb' (stages 1–4) or 'reversal' (stage 5)
   hazards: ['cask'],          // which hazard types Iago uses
-  spawnEveryMs: 2500,         // how often Iago throws
+  spawnEveryMs: 2500,         // how often Iago throws (gets ~35% faster over a stage)
+  ladderChance: 0.3,          // how often a cask slides down a ladder it rolls past
+  par: 45,                    // seconds; faster clears earn a time bonus
+  lanterns: [[x, y]],         // optional: Emilia's truth lanterns
+  dark: true, outro: [...],   // optional: stage 4's night, cards shown after reaching Desdemona
   story: [{ text: '…', cite: '2.1', note: '…' }],
   platforms: [[x, y, width]], // pixel coords on the 960×540 screen, y = top surface
   ladders: [[x, top, bottom]],
