@@ -24,6 +24,7 @@ export default {
     { text: '"Men should be what they seem."', cite: '3.3' },
   ],
   lanterns: [[60, 320]], // Emilia's truth
+  roses: [[700, 520], [560, 420], [260, 320], [920, 320], [200, 220]], // Desdemona's roses: optional pickups, a bonus for all of them
   platforms: [[0, 520, 960], [0, 420, 880], [0, 320, 420], [500, 320, 460], [100, 220, 760], [380, 120, 400]],
   ladders: [[300, 420, 520], [180, 320, 420], [840, 320, 420], [380, 220, 320], [700, 220, 320], [620, 120, 220]],
   othello: [60, 520],

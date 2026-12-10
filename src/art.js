@@ -148,8 +148,25 @@ function darkness(scene) {
   tex.refresh();
 }
 
+function heart(g) {
+  g.fillStyle(0xff6f91).fillCircle(6, 6, 5.5).fillCircle(14, 6, 5.5).fillTriangle(1, 8, 19, 8, 10, 18);
+  g.fillStyle(0xffc2d2).fillCircle(5, 4.5, 1.8);
+}
+
+// A red rose on a short stem: Desdemona's collectible.
+function rose(g) {
+  g.fillStyle(0x2f7a32).fillRect(10, 13, 2, 15);
+  g.fillStyle(0x3f9a40).fillEllipse(6, 20, 8, 4).fillEllipse(16, 23, 8, 4);
+  g.fillStyle(0x9a1028).fillCircle(11, 9, 8);
+  g.fillStyle(0xd0243e).fillCircle(8, 8, 5).fillCircle(14, 8, 5).fillCircle(11, 12, 5);
+  g.fillStyle(0xf04860).fillCircle(11, 7, 3.5);
+  g.lineStyle(1, 0x7a0c20).strokeCircle(11, 8, 2.2);
+}
+
 export function makeTextures(scene) {
   darkness(scene);
+  make(scene, 'heart', 20, 19, heart);
+  make(scene, 'rose', 22, 30, rose);
   for (let t = 0; t < 5; t++) make(scene, `othello-t${t}`, 40, 64, (g) => othello(g, t));
   make(scene, 'desdemona', 40, 64, desdemona);
   make(scene, 'desdemona-dead', 64, 28, desdemonaDead);

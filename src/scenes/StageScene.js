@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { WIDTH, HEIGHT, TIER_GREEN, JEALOUS_GREEN, LIVES, WOUNDS_TO_STOP_IAGO, DEBUG, FONT } from '../config.js';
-import { sfx, startMusic } from '../audio.js';
+import { sfx, startMusic, stopMusic } from '../audio.js';
 import { SCALE } from '../sprites.js';
 import Player from '../objects/Player.js';
 import Hazards from '../objects/Hazards.js';
@@ -15,6 +15,9 @@ const LAYERS = [['far', 0.78, 0.02, -20], ['mid', 1.08, 0.04, -10], ['fore', 1.1
 const DARK_DEPTH = 14; // stage 4: the night sits above the world; lights and lit things go above it
 const IAGO_PACE = 90; // how far Iago wanders either side of his spot on the top ledge
 const WINDUP_MS = 380; // Iago telegraphs each throw this long before it leaves his hand
+const REACH = 30; // px from Desdemona, on her floor, that counts as reaching her
+const IRIS_FULL = 1200; // iris radius that no longer covers any of the screen
+const ROSE_PTS = 200, ALL_ROSES = 1000;
 
 // Plays one stage. Rules live here; content (layout, hazards, tier) lives in src/data/stages/.
 export default class StageScene extends Phaser.Scene {
@@ -25,8 +28,13 @@ export default class StageScene extends Phaser.Scene {
   create({ stage }) {
     this.stage = stage;
     this.lives = LIVES;
-    this.done = false;
+    this.done = false; // the stage is over (reached her, or out of lives): no more hits, no more input
     this.cleared = false;
+    this.dying = false; // the hit/respawn sequence is playing
+    this.reunionPlaying = false;
+    this.roses = [];
+    this.lanterns = [];
+    this.candle = this.candleGlow = this.iagoEyes = null;
     this.hazards = this.route = this.green = this.dark = null; // this scene object is reused between stages
     this.iagoDown = false;
     this.startedAt = null; // set on the first update: the scene clock is stale during create() after a restart
@@ -36,18 +44,21 @@ export default class StageScene extends Phaser.Scene {
     this.throws = 0;
     this.revealUntil = 0;
     this.iagoBusyUntil = 0;
+    this.rosesGot = 0;
+    this.hinted = {};
     this.scoreAtStart = this.registry.get('score') ?? 0;
     this.score = this.scoreAtStart;
     this.physics.resume(); // the world outlives a restart, so undo any hit-stop pause
     const data = (this.data_ = STAGES[stage]);
     const reversal = data.mode === 'reversal';
     startMusic(data.tier);
-    this.cameras.main.fadeIn(500);
+    this.cameras.main.setZoom(1).centerOn(WIDTH / 2, HEIGHT / 2);
 
     this.layers = LAYERS.map(([k, sc, sway, depth]) =>
       ({ img: this.add.image(WIDTH / 2, HEIGHT / 2, `bg${stage + 1}-${k}`).setScale(sc).setDepth(depth), sway }));
     this.platforms = this.physics.add.staticGroup();
     for (const [x, y, w] of data.platforms) {
+      this.add.rectangle(x, y + LEDGE_H, w, 10, 0x000000, 0.25).setOrigin(0, 0).setDepth(1.5); // soft shadow under each ledge
       const p = this.add.tileSprite(x, y, w, LEDGE_H, 'platform').setOrigin(0, 0).setDepth(2);
       this.platforms.add(p);
       // One-way: land from above, pass through from below/sides (so ladders and jumping up work).
@@ -64,42 +75,42 @@ export default class StageScene extends Phaser.Scene {
 
     // Positions are feet positions, so characters stand on the platform at that y.
     const [dx, dy] = data.desdemona;
-    if (reversal) {
-      this.goal = { x: dx };
-      this.add.image(dx, dy, 'desdemona-dead').setOrigin(0.5, 1).setScale(SCALE).setDepth(3);
-    } else {
-      this.goal = this.physics.add.staticSprite(dx, dy, 'desdemona-t0').setOrigin(0.5, 1).setScale(SCALE).setDepth(3).refreshBody();
-      this.goal.body.setSize(44, 112).setOffset(38, 30);
-      this.goal.setFlipX(data.othello[0] < dx).play('desdemona-t0-idle');
-    }
+    this.goal = this.add.sprite(dx, dy, reversal ? 'desdemona-dead' : 'desdemona-t0').setOrigin(0.5, 1).setScale(SCALE).setDepth(3);
+    if (!reversal) this.goal.setFlipX(data.othello[0] < dx).play('desdemona-t0-idle');
     const [ix, iy] = data.iago;
     this.iago = this.physics.add.sprite(ix, iy, 'iago-t0').setOrigin(0.5, 1).setScale(SCALE).setDepth(4);
-    this.iago.body.setAllowGravity(false).setImmovable(true).setSize(44, 112).setOffset(38, 30);
+    this.iago.body.setAllowGravity(false).setImmovable(true).setSize(44, 112).setOffset(38, 32);
     this.iago.setFlipX(ix > dx).play('iago-t0-idle');
     this.iagoRange = this.paceRange(data);
     this.iagoDir = 1;
     this.bubble = this.add.text(0, 0, '', { fontFamily: 'Georgia, serif', fontSize: '15px', fontStyle: 'italic', color: '#f4e8c8',
-      backgroundColor: '#000000c0', padding: { x: 10, y: 6 }, align: 'center', wordWrap: { width: 300 } }).setOrigin(0.5, 1).setDepth(20).setAlpha(0);
+      backgroundColor: '#000000c0', padding: { x: 10, y: 6 }, align: 'center', wordWrap: { width: 300 } }).setOrigin(0.5, 1).setDepth(40).setAlpha(0);
 
     const top = data.platforms[data.platforms.length - 1];
     this.player = new Player(this, ...data.othello, this.ladders, data.tier,
       reversal && { minX: top[0] + 16, maxX: top[0] + top[2] - 16 });
     this.player.revealed = () => this.time.now < this.revealUntil;
-    // Skip platform collisions while on a ladder so you can climb through/down them.
-    this.physics.add.collider(this.player, this.platforms, null, () => !this.player.climbing);
+    // Skip platform collisions while on a ladder (so you can climb through) and while knocked down.
+    this.physics.add.collider(this.player, this.platforms, null, () => !this.player.climbing && !this.dying);
 
     if (reversal) this.setupReversal();
     else {
-      this.physics.add.overlap(this.player, this.goal, () => this.clearStage());
       this.hazards = new Hazards(this, data);
+      const lit = data.dark ? DARK_DEPTH : 0; // in the dark, lanterns and roses shine through the night
       this.lanterns = (data.lanterns ?? []).map(([x, y]) => {
-        const lit = data.dark ? DARK_DEPTH : 0; // in the dark the lantern shines through the night
         const glow = this.add.image(x, y - 16, 'glow').setTint(0x9dffb0).setBlendMode(Phaser.BlendModes.ADD).setScale(0.7).setDepth(lit + 1);
         this.tweens.add({ targets: glow, alpha: 0.4, yoyo: true, repeat: -1, duration: 700 });
-        const lt = this.physics.add.staticSprite(x, y, 'lantern').setOrigin(0.5, 1).setScale(SCALE).setDepth(lit + 3).refreshBody().play('lantern');
+        const lt = this.add.sprite(x, y, 'lantern').setOrigin(0.5, 1).setScale(SCALE).setDepth(lit + 3).play('lantern');
         lt.glow = glow;
-        this.physics.add.overlap(this.player, lt, () => this.takeLantern(lt));
         return lt;
+      });
+      // Roses for Desdemona: optional, worth points, all of them for a bonus. They wilt as he darkens.
+      const wilt = data.tier >= 3;
+      this.roses = (data.roses ?? []).map(([x, y], i) => {
+        const r = this.add.image(x, y - 14, 'rose').setDepth(lit + 3).setTint(wilt ? 0x9a7a6a : 0xffffff);
+        r.glow = this.add.image(x, y - 14, 'glow').setTint(wilt ? 0x806050 : 0xff5070).setBlendMode(Phaser.BlendModes.ADD).setScale(0.45).setAlpha(0.5).setDepth(lit + 2);
+        this.tweens.add({ targets: [r, r.glow], y: y - 20, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.easeInOut', delay: i * 170 });
+        return r;
       });
     }
 
@@ -107,12 +118,44 @@ export default class StageScene extends Phaser.Scene {
     if (data.tier > 0 && !data.dark) this.green = this.cameras.main.filters.internal.addVignette(0.5, 0.5, 0.9, TIER_GREEN[data.tier], JEALOUS_GREEN);
     if (data.dark) this.setupNight();
 
+    // Iris: a black ring whose hole opens on Othello at the start and closes on the scene's subject at the end.
+    this.iris = { g: this.add.graphics().setDepth(100), r: 0, x: data.othello[0], y: data.othello[1] - 30 };
+    this.irisTo(IRIS_FULL, 900, null, 'Cubic.easeIn');
+
     this.scene.launch('Hud', { s: this });
     this.events.once('shutdown', () => this.scene.stop('Hud'));
+    const pause = () => this.pauseGame();
+    this.input.keyboard.on('keydown-ESC', pause);
+    this.input.keyboard.on('keydown-P', pause);
+    if (!DEBUG) { // auto-pause when the tab or window loses focus (off in debug so test scripts can run unfocused)
+      this.game.events.on('blur', pause);
+      this.game.events.on('hidden', pause);
+    }
+    this.events.once('shutdown', () => { this.game.events.off('blur', pause); this.game.events.off('hidden', pause); });
     if (DEBUG) {
-      this.input.keyboard.once('keydown-N', () => this.clearStage());
+      this.input.keyboard.on('keydown-N', () => this.reachGoal(true));
       this.input.keyboard.on('keydown-K', () => this.loseLife());
     }
+  }
+
+  pauseGame() {
+    if (this.done || !this.scene.isActive()) return;
+    this.scene.pause();
+    this.scene.launch('Pause', { stage: this.stage });
+  }
+
+  // Grow or shrink the iris hole to radius r around (iris.x, iris.y).
+  irisTo(r, ms, onComplete, ease = 'Cubic.easeOut') {
+    this.tweens.killTweensOf(this.iris);
+    this.tweens.add({ targets: this.iris, r, duration: ms, ease, onComplete });
+  }
+
+  drawIris() {
+    const { g, r, x, y } = this.iris;
+    g.clear();
+    if (r >= IRIS_FULL) return;
+    const thick = 2600; // wide enough to cover the screen from any hole position, even zoomed out
+    g.lineStyle(thick, 0x000000, 1).strokeCircle(x, y, r + thick / 2);
   }
 
   // Where Iago may wander on his ledge: near his spot, never on top of Desdemona.
@@ -130,13 +173,13 @@ export default class StageScene extends Phaser.Scene {
     const [dx, dy] = this.data_.desdemona;
     const side = this.data_.othello[0] < dx ? 1 : -1;
     this.goal.setDepth(DARK_DEPTH + 2).setTint(0xffd2a8);
-    this.add.sprite(dx + side * 26, dy, 'candle').setOrigin(0.5, 1).setScale(SCALE).setDepth(DARK_DEPTH + 2).play('candle');
-    const glow = this.add.image(dx + side * 20, dy - 30, 'glow').setTint(0xffb050).setBlendMode(Phaser.BlendModes.ADD).setScale(2.2).setAlpha(0.55).setDepth(DARK_DEPTH + 1);
-    this.tweens.add({ targets: glow, alpha: 0.4, scale: 2.05, yoyo: true, repeat: -1, duration: 260, ease: 'Sine.easeInOut' });
+    this.candle = this.add.sprite(dx + side * 26, dy, 'candle').setOrigin(0.5, 1).setScale(SCALE).setDepth(DARK_DEPTH + 2).play('candle');
+    this.candleGlow = this.add.image(dx + side * 20, dy - 30, 'glow').setTint(0xffb050).setBlendMode(Phaser.BlendModes.ADD).setScale(2.2).setAlpha(0.55).setDepth(DARK_DEPTH + 1);
+    this.tweens.add({ targets: this.candleGlow, alpha: 0.4, scale: 2.05, yoyo: true, repeat: -1, duration: 260, ease: 'Sine.easeInOut' });
     this.iagoEyes = this.add.image(0, 0, 'glow').setTint(0xffd040).setBlendMode(Phaser.BlendModes.ADD).setScale(0.22).setDepth(DARK_DEPTH + 1);
   }
 
-  // Particles: dust puffs, impact bursts, and slow ambient motes that turn green with the tier.
+  // Particles: dust puffs, impact bursts, hearts, and slow ambient motes that turn green with the tier.
   setupFx(data) {
     const col = MOTE[data.tier];
     this.fx = {
@@ -144,6 +187,8 @@ export default class StageScene extends Phaser.Scene {
         scale: { start: 0.09, end: 0 }, alpha: { start: 0.45, end: 0 }, tint: 0xd8c8a8, emitting: false }).setDepth(9),
       burst: this.add.particles(0, 0, 'glow', { lifespan: 520, speed: { min: 60, max: 190 }, scale: { start: 0.12, end: 0 },
         alpha: { start: 0.9, end: 0 }, blendMode: 'ADD', emitting: false }).setDepth(DARK_DEPTH + 3),
+      hearts: this.add.particles(0, 0, 'heart', { lifespan: 1600, speedY: { min: -60, max: -25 }, speedX: { min: -30, max: 30 },
+        scale: { start: 0.6, end: 1 }, alpha: { start: 1, end: 0 }, rotate: { min: -20, max: 20 }, emitting: false }).setDepth(DARK_DEPTH + 4),
       motes: this.add.particles(0, 0, 'glow', { x: { min: 0, max: WIDTH }, y: { min: 80, max: HEIGHT }, lifespan: 4200,
         speedY: { min: -22, max: -6 }, speedX: { min: -10, max: 10 }, scale: { start: 0.05, end: 0.01 },
         alpha: { start: 0, end: 0.75, ease: 'Sine.easeInOut' }, tint: col, blendMode: 'ADD', frequency: 260 - data.tier * 40 }).setDepth(7),
@@ -159,8 +204,19 @@ export default class StageScene extends Phaser.Scene {
   // Floating score text.
   popup(text, x, y, color = '#ffe8a0', size = 18) {
     const t = this.add.text(x, y, text, { ...FONT, fontSize: `${size}px`, fontStyle: 'bold', color, stroke: '#000000', strokeThickness: 4 })
-      .setOrigin(0.5).setDepth(30);
+      .setOrigin(0.5).setDepth(50);
     this.tweens.add({ targets: t, y: y - 36, alpha: { from: 1, to: 0 }, scale: { from: 1.25, to: 1 }, duration: 900, ease: 'Cubic.easeOut', onComplete: () => t.destroy() });
+  }
+
+  // A one-off how-to-play prompt that bobs above a spot (stage 1 only).
+  hint(key, text, x, y, ms = 2600) {
+    if (!this.data_.tutorial || this.hinted[key]) return;
+    this.hinted[key] = true;
+    const t = this.add.text(x, y, text, { ...FONT, fontSize: '16px', color: '#fff4d0', backgroundColor: '#000000a0', padding: { x: 8, y: 4 } })
+      .setOrigin(0.5, 1).setDepth(45).setAlpha(0);
+    this.tweens.add({ targets: t, alpha: 1, y: y - 8, duration: 250, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: t, alpha: 0, delay: ms, duration: 400, onComplete: () => t.destroy() });
+    return t;
   }
 
   addScore(n) {
@@ -200,17 +256,33 @@ export default class StageScene extends Phaser.Scene {
     this.tweens.add({ targets: this.bubble, alpha: 1, duration: 250, hold: 2600, yoyo: true });
   }
 
+  // Is Othello's body over this point (with some slack)?
+  touches(x, y, slack = 10) {
+    const b = this.player.body;
+    return x > b.left - slack && x < b.right + slack && y > b.top - slack && y < b.bottom + slack;
+  }
+
   takeLantern(lt) {
-    if (!lt.active) return;
     lt.glow.destroy();
     lt.destroy();
     this.revealUntil = this.time.now + TRUTH_MS;
-    this.hazards.clear(); // "Ocular proof": the false things vanish
+    this.hazards.clear(true); // "Ocular proof": the false things vanish
     this.cameras.main.flash(350, 190, 255, 200);
     this.burst(this.player.x, this.player.y - 30, 0xaaffbb, 22);
     this.addScore(500);
     this.popup('+500  Emilia’s truth', this.player.x, this.player.y - 70, '#b8ffc8', 20);
     sfx('pickup');
+  }
+
+  takeRose(r) {
+    r.glow.destroy();
+    r.destroy();
+    const n = ++this.rosesGot, all = n === this.roses.length;
+    this.addScore(ROSE_PTS + (all ? ALL_ROSES : 0));
+    this.burst(r.x, r.y, 0xff6080, 12);
+    this.popup(all ? `All roses! +${ROSE_PTS + ALL_ROSES}` : `+${ROSE_PTS}`, r.x, r.y - 20, '#ffa0b8', all ? 22 : 18);
+    this.scene.get('Hud').pulseRoses();
+    sfx('rose', n);
   }
 
   // A false ladder gives way while you are on it.
@@ -224,9 +296,9 @@ export default class StageScene extends Phaser.Scene {
 
   // Called by Hazards when the player touches one.
   onHazard(h) {
-    if (!h.active || this.done) return;
+    if (!h.active || this.done || this.dying) return;
     // A cask rolling on the floor above only grazes his head through the ledge: not a hit.
-    if (h.kind === 'cask' && !h.descending && h.body.blocked.down && this.player.body.bottom - h.body.bottom > 30) return;
+    if (h.kind === 'cask' && !h.descending && h.body.blocked.down && this.player.y - h.body.bottom > 30) return;
     if (h.kind === 'handkerchief') {
       h.disableBody(true, true);
       this.player.confuse(2000);
@@ -239,34 +311,143 @@ export default class StageScene extends Phaser.Scene {
     } else if (this.time.now >= this.player.invulnUntil) {
       this.burst(h.x, h.y, 0xb0302a, 16); // the cask bursts: wine everywhere
       h.disableBody(true, true);
-      this.loseLife();
+      this.loseLife(Math.sign(this.player.x - h.x));
     }
   }
 
-  loseLife() {
-    if (this.done) return;
+  // Hit: freeze a beat, knock him off his feet, then an iris carries him back to the start.
+  loseLife(from = -this.player.facing) {
+    if (this.done || this.dying) return;
+    const p = this.player;
+    this.dying = true;
+    this.lives--;
     sfx('hit');
     this.cameras.main.shake(260, 0.014);
-    this.cameras.main.flash(180, 255, 60, 60);
-    this.burst(this.player.x, this.player.y - 30, 0xff4444, 20);
-    // Hit-stop: freeze the world for a beat so the hit reads.
-    this.physics.pause();
-    this.time.delayedCall(140, () => this.physics.resume());
-    if (--this.lives <= 0) {
-      this.done = true;
-      sfx('lose');
-      this.score = this.scoreAtStart; // the stage starts over, and so does its score
-      this.registry.set('score', this.score);
-      this.time.delayedCall(350, () => {
-        this.cameras.main.fadeOut(700);
-        this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart({ stage: this.stage }));
-      });
-      return;
-    }
+    this.cameras.main.flash(160, 255, 60, 60);
+    this.burst(p.x, p.y - 30, 0xff4444, 22);
+    this.scene.get('Hud').loseHeart(this.lives);
+    if (p.climbing) p.endClimb();
+    p.locked = true;
+    p.autoDir = 0;
+    p.anims.play(`${p.sheet}-hurt`, true);
+    p.hurtUntil = Infinity;
+    this.physics.pause(); // hit-stop
+    const out = this.lives <= 0;
+    if (out) { this.done = true; sfx('lose'); }
+    this.time.delayedCall(150, () => {
+      this.physics.resume();
+      if (this.data_.mode === 'reversal') p.setVelocity(0, 0); // pinned to the top ledge
+      else { p.setVelocity((from || 1) * 140, -300); this.tweens.add({ targets: p, angle: (from || 1) * 100, duration: 600 }); }
+    });
+    const [sx, sy] = this.data_.othello;
+    this.time.delayedCall(out ? 1100 : 750, () => {
+      Object.assign(this.iris, { x: p.x, y: p.y - 30 });
+      this.irisTo(0, 380, () => (out ? this.gameOver() : this.respawn(sx, sy)), 'Cubic.easeIn');
+    });
+  }
+
+  respawn(x, y) {
+    const p = this.player;
     this.hazards?.clear();
-    this.player.respawn(...this.data_.othello);
-    this.player.play(`${this.player.sheet}-hurt`);
     if (this.route) this.resetIago();
+    p.respawn(x, y);
+    p.locked = false;
+    p.hurtUntil = 0;
+    this.dying = false;
+    Object.assign(this.iris, { x, y: y - 30 });
+    this.time.delayedCall(150, () => this.irisTo(IRIS_FULL, 650, null, 'Cubic.easeIn'));
+  }
+
+  gameOver() {
+    this.score = this.scoreAtStart; // the stage starts over, and so does its score
+    this.registry.set('score', this.score);
+    this.scene.get('Hud').banner('', 'The tale begins again', '');
+    this.time.delayedCall(1300, () => this.scene.restart({ stage: this.stage }));
+  }
+
+  // ---- Reaching Desdemona: he walks the last steps, they turn to each other, and the moment holds. ----
+  reachGoal(skip = false) {
+    if (this.done || this.dying) return;
+    if (this.data_.mode === 'reversal') return this.endStage(); // debug skip in stage 5
+    this.done = this.cleared = true;
+    const p = this.player, d = this.goal;
+    this.hazards.stop();
+    this.hazards.clear(true);
+    this.bubble.setAlpha(0);
+    p.locked = true;
+    p.invulnUntil = Infinity;
+    const side = Math.sign(p.x - d.x) || -1;
+    this.standX = d.x + side * 26;
+    p.autoDir = Math.sign(this.standX - p.x);
+    d.setFlipX(side < 0);
+    this.iago.anims.play('iago-t0-idle', true).setFlipX(this.iago.x > d.x);
+    if (skip) { p.x = this.standX; p.autoDir = 0; }
+    this.reunionAt = this.time.now;
+  }
+
+  // Runs each frame while the reunion plays: finish the walk, then the moment.
+  updateReunion() {
+    const p = this.player;
+    if (p.autoDir && Math.sign(this.standX - p.x) !== p.autoDir) p.autoDir = 0;
+    if (p.autoDir || this.reunionPlaying) return;
+    if (!p.grounded && this.time.now - this.reunionAt < 1500) return;
+    this.reunionPlaying = true;
+    p.setVelocityX(0);
+    p.setFlipX(this.goal.x < p.x);
+    p.facing = this.goal.x < p.x ? -1 : 1;
+    if (this.data_.outro) this.lightsOut(); else this.embrace();
+  }
+
+  // Stages 1–3: they meet. The camera leans in, hearts rise, then the tally.
+  embrace() {
+    const p = this.player, d = this.goal;
+    const mx = (p.x + d.x) / 2, my = d.y - 10, hy = d.y - 70; // frame them above the tally; hearts rise from their heads
+    sfx('reunion');
+    this.cameras.main.pan(mx, my, 900, 'Sine.easeInOut');
+    this.cameras.main.zoomTo(1.8, 900, 'Sine.easeInOut');
+    this.tweens.add({ targets: d, y: d.y - 8, yoyo: true, duration: 180, ease: 'Quad.easeOut', delay: 250 });
+    this.tweens.add({ targets: p, y: p.y - 6, yoyo: true, duration: 180, ease: 'Quad.easeOut', delay: 330 });
+    this.time.delayedCall(400, () => { this.fx.hearts.explode(6, mx, hy); this.burst(mx, hy + 20, 0xffd0e0, 18); });
+    this.time.delayedCall(1100, () => this.fx.hearts.explode(4, mx, hy));
+    this.time.delayedCall(1500, () => this.showTally());
+    this.time.delayedCall(4300, () => {
+      Object.assign(this.iris, { x: mx, y: hy + 30 });
+      this.irisTo(0, 800, () => this.nextScene(), 'Cubic.easeIn');
+    });
+  }
+
+  showTally() {
+    const data = this.data_;
+    const secs = Math.floor((this.reunionAt - this.startedAt) / 1000);
+    const time = Math.max(0, (data.par ?? 45) - secs) * 20;
+    const lives = this.lives * 300;
+    this.addScore(time + lives);
+    sfx('clear');
+    const rows = [['Reached Desdemona', `${secs}s`], ['Time bonus', `+${time}`], ['Lives bonus', `+${lives}`]];
+    if (this.roses.length) rows.push(['Roses', `${this.rosesGot}/${this.roses.length}`]);
+    this.scene.get('Hud').tally(rows);
+  }
+
+  // Stage 4: he reaches her bedside and the candle goes out. No tally.
+  lightsOut() {
+    stopMusic(); // the stage-4 ending plays in silence
+    this.time.delayedCall(700, () => {
+      this.candle.anims.stop();
+      this.tweens.add({ targets: this.candleGlow, alpha: 0, scale: 0.3, duration: 900, ease: 'Quad.easeIn' });
+      this.tweens.add({ targets: this.goal, alpha: 0.15, duration: 1400 });
+      this.burst(this.candle.x, this.candle.y - 30, 0x888888, 6); // a thread of smoke
+      sfx('snuff');
+    });
+    this.time.delayedCall(1500, () => {
+      this.tweens.add({ targets: this.dark, alpha: 1, duration: 900 });
+      Object.assign(this.iris, { x: this.player.x, y: this.player.y - 30 });
+      this.irisTo(0, 2200, () => this.time.delayedCall(600, () => this.nextScene()), 'Quad.easeIn');
+    });
+  }
+
+  nextScene() {
+    const data = this.data_;
+    this.scene.start('Story', { stage: data.outro ? this.stage : this.stage + 1, outro: !!data.outro });
   }
 
   // ---- Stage 5: Othello at the top drops swords on Iago, who climbs toward him. ----
@@ -290,7 +471,7 @@ export default class StageScene extends Phaser.Scene {
 
   throwSword() {
     const now = this.time.now;
-    if (this.done || now - this.lastThrow < 350) return;
+    if (this.done || this.dying || now - this.lastThrow < 350) return;
     this.lastThrow = now;
     const { x, y } = this.player;
     const s = this.swords.get(x, y - 30, 'sword');
@@ -320,14 +501,23 @@ export default class StageScene extends Phaser.Scene {
     sfx('stab');
     if (++this.wounds >= WOUNDS_TO_STOP_IAGO) {
       this.iagoDown = true;
+      this.done = true;
       this.iago.play('iago-t0-kneel');
       this.speak({ text: '"I bleed, sir, but not killed."', cite: '5.2' });
-      this.time.delayedCall(2800, () => this.clearStage());
+      this.cameras.main.pan(this.iago.x, this.iago.y - 40, 1400, 'Sine.easeInOut');
+      this.cameras.main.zoomTo(1.5, 1400, 'Sine.easeInOut');
+      this.time.delayedCall(3200, () => this.endStage());
     }
   }
 
+  endStage() {
+    this.done = true;
+    Object.assign(this.iris, { x: this.iago.x, y: this.iago.y - 40 });
+    this.irisTo(0, 1200, () => this.nextScene(), 'Cubic.easeIn');
+  }
+
   updateIago(time, delta) {
-    if (this.iagoDown) return;
+    if (this.iagoDown || this.dying) return;
     const ia = this.iago;
     const x0 = ia.x;
     this.iagoVx = 0;
@@ -349,10 +539,10 @@ export default class StageScene extends Phaser.Scene {
       }
     } else {
       const d = this.player.x - ia.x;
-      ia.x += Math.sign(d) * step;
+      ia.x += Math.sign(d) * Math.min(step, Math.abs(d));
       ia.setFlipX(d < 0);
       ia.anims.play('iago-t0-walk', true);
-      if (Math.abs(d) < 26) this.loseLife();
+      if (Math.abs(d) < 26) return this.loseLife(Math.sign(d));
     }
     this.iagoVx = ((ia.x - x0) / delta) * 1000;
   }
@@ -368,7 +558,7 @@ export default class StageScene extends Phaser.Scene {
   // Stages 1–4: Iago strolls his ledge between throws, so they don't all come from one spot.
   paceIago(time, delta) {
     const ia = this.iago;
-    if (time < this.iagoBusyUntil || this.cleared) return;
+    if (time < this.iagoBusyUntil) return;
     const [lo, hi] = this.iagoRange;
     if (ia.x <= lo) this.iagoDir = 1;
     if (ia.x >= hi) this.iagoDir = -1;
@@ -377,57 +567,58 @@ export default class StageScene extends Phaser.Scene {
     ia.anims.play('iago-t0-walk', true);
   }
 
+  // Pickups, the goal and tutorial prompts: plain distance checks on Othello's feet and body.
+  checkTouches() {
+    const p = this.player;
+    if (this.done || this.dying) return;
+    for (const lt of this.lanterns ?? []) if (lt.active && this.touches(lt.x, lt.y - 16)) this.takeLantern(lt);
+    for (const r of this.roses ?? []) if (r.active && this.touches(r.x, r.y)) this.takeRose(r);
+    const d = this.goal;
+    const onHerFloor = !p.climbing && p.grounded && Math.abs(p.y - d.y) <= 6;
+    if (this.route) return; // stage 5: she lies still; there is nothing to reach
+    if (onHerFloor && Math.abs(p.x - d.x) <= REACH) return this.reachGoal();
+    if (onHerFloor) d.setFlipX(p.x < d.x); // she turns toward him as he comes
+    if (!this.data_.tutorial) return;
+    const first = this.ladders[0];
+    if (p.grounded && Math.abs(p.y - first[2]) < 3 && Math.abs(p.x - first[0]) < 60) this.hint('climb', '↑  climb', first[0], first[2] - 64);
+    const cask = this.hazards.group.getChildren().find((h) => h.active && h.kind === 'cask' && h.body.blocked.down &&
+      Math.abs(h.body.bottom - p.y) < 8 && Math.sign(p.x - h.x) === h.dir && Math.abs(p.x - h.x) < 220);
+    if (cask && p.grounded) this.hint('jump', 'SPACE  jump the cask!  (hold = higher)', p.x, p.y - 68, 2000);
+  }
+
   update(time, delta) {
-    if (this.cleared) return;
     this.startedAt ??= time;
+    this.drawIris();
+    const p = this.player;
+    if (this.dark) {
+      this.dark.setPosition(p.x, p.y - 30);
+      if (!this.reunionPlaying) this.dark.setScale(4 + Math.sin(time / 130) * 0.04); // candle flicker
+      this.iagoEyes.setPosition(this.iago.x + (this.iago.flipX ? -4 : 4), this.iago.y - 56).setAlpha(0.7 + Math.sin(time / 300) * 0.3);
+    }
+    const off = p.x - WIDTH / 2;
+    for (const { img, sway } of this.layers) img.x = WIDTH / 2 - off * sway;
+    p.update(time);
+    if (this.cleared) { if (this.route) return; this.updateReunion(); return; }
+
     const t = time - this.startedAt;
     this.creep = Math.min(1, t / (STAGE_SECONDS * 1000));
     this.jealousy = Math.min(1, (this.stage + 0.2 + this.creep * 0.7) / STAGES.length);
     if (this.green) this.green.strength = TIER_GREEN[this.data_.tier] + this.creep * 0.06;
-    if (this.dark) {
-      this.dark.setPosition(this.player.x, this.player.y - 30).setScale(4 + Math.sin(time / 130) * 0.04); // candle flicker
-      this.iagoEyes.setPosition(this.iago.x + (this.iago.flipX ? -4 : 4), this.iago.y - 56).setAlpha(0.7 + Math.sin(time / 300) * 0.3);
-    }
-    const off = this.player.x - WIDTH / 2;
-    for (const { img, sway } of this.layers) img.x = WIDTH / 2 - off * sway;
     const reveal = time < this.revealUntil;
     for (const l of this.ladders) {
       if (l.phantom && l.sprite?.active) {
         l.sprite.setTint(reveal ? 0xff7777 : 0xffffff).setAlpha(reveal ? 0.4 + Math.sin(time / 90) * 0.15 : 1);
       }
     }
-    this.player.update(time);
+    if (this.dying && p.y > HEIGHT + 80) p.setVelocity(0, 0).body.setAllowGravity(false); // don't fall forever
     this.hazards?.update(time);
+    this.checkTouches();
     if (this.route) {
       this.updateIago(time, delta);
       this.swords.getChildren().forEach((s) => s.active && s.y > 580 && s.disableBody(true, true));
       const onTarget = this.onTarget();
-      this.beam.setPosition(this.player.x, this.player.y).setSize(onTarget ? 6 : 4, HEIGHT - this.player.y)
+      this.beam.setPosition(p.x, p.y).setSize(onTarget ? 6 : 4, HEIGHT - p.y)
         .setFillStyle(onTarget ? 0xff8080 : 0xd8ffd0, onTarget ? 0.32 : 0.14);
     } else if (!this.done) this.paceIago(time, delta);
-  }
-
-  clearStage() {
-    if (this.cleared || this.done) return;
-    this.cleared = true;
-    this.done = true;
-    this.player.setVelocity(0, 0).anims.play(`${this.player.sheet}-idle`, true);
-    this.hazards?.clear();
-    const data = this.data_;
-    // Stage 4 (the bedchamber) and stage 5 end quietly: nothing to celebrate.
-    if (data.outro || data.mode === 'reversal') {
-      this.cameras.main.fadeOut(1400);
-    } else {
-      sfx('clear');
-      const secs = Math.floor((this.time.now - this.startedAt) / 1000);
-      const time = Math.max(0, (data.par ?? 45) - secs) * 20;
-      const lives = this.lives * 300;
-      this.addScore(time + lives);
-      this.burst(this.goal.x, this.goal.y - 40, 0xffd0e0, 26);
-      this.scene.get('Hud').tally([['Reached Desdemona', `${secs}s`], ['Time bonus', `+${time}`], ['Lives bonus', `+${lives}`]]);
-      this.time.delayedCall(2600, () => this.cameras.main.fadeOut(600));
-    }
-    this.cameras.main.once('camerafadeoutcomplete', () =>
-      this.scene.start('Story', { stage: data.outro ? this.stage : this.stage + 1, outro: !!data.outro }));
   }
 }

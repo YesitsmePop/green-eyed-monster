@@ -6,6 +6,7 @@ import TitleScene from './scenes/TitleScene.js';
 import StoryScene from './scenes/StoryScene.js';
 import StageScene from './scenes/StageScene.js';
 import HudScene from './scenes/HudScene.js';
+import PauseScene from './scenes/PauseScene.js';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -15,8 +16,11 @@ const game = new Phaser.Game({
   backgroundColor: '#0d0d12',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   physics: { default: 'arcade', arcade: { gravity: { y: 900 } } },
-  scene: [BootScene, TitleScene, StoryScene, StageScene, HudScene],
+  scene: [BootScene, TitleScene, StoryScene, StageScene, HudScene, PauseScene],
 });
 
 addEventListener('keydown', (e) => e.code === 'KeyM' && toggleMute());
-if (DEBUG) window.game = game; // for console poking: game.scene.getScene('Stage')
+if (DEBUG) {
+  window.game = game; // for console poking: game.scene.getScene('Stage')
+  import('./debug/selftest.js').then((m) => m.installSelftest(game)); // await selftest() in the console
+}

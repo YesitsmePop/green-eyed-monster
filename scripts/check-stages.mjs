@@ -76,6 +76,10 @@ STAGES.forEach((s, i) => {
   const can = reachable(s);
   if (!can(...s.desdemona)) fail(`${n}: Desdemona can't be reached without phantom ladders`);
   for (const [x, y] of s.lanterns ?? []) if (!can(x, y)) fail(`${n}: lantern ${x},${y} can't be reached`);
+  for (const [x, y] of s.roses ?? []) {
+    if (!spans(s.platforms, x, y)) fail(`${n}: rose ${x},${y} is not on a platform`);
+    else if (!can(x, y)) fail(`${n}: rose ${x},${y} can't be reached`);
+  }
   if (s.hazards.includes('cask')) {
     const c = caskPath(s);
     if (!c.ok) fail(`${n}: a cask ${c.why} (floors ${c.floors.join(' → ')})`);

@@ -10,6 +10,8 @@ export function initAudio() {
   master.connect(ctx.destination);
 }
 
+export const isMuted = () => !!master && master.gain.value === 0;
+
 export function toggleMute() {
   if (master) master.gain.value = master.gain.value ? 0 : 0.5;
 }
@@ -60,6 +62,12 @@ const SFX = {
   stab: () => { noise(0.12, 0.25, 1500); tone(700, 0.1, 'square', 0.1, 200); },
   card: () => tone(330, 0.12, 'triangle', 0.08),
   pickup: () => [660, 880, 1320].forEach((f, i) => tone(f, 0.3, 'sine', 0.1, 0, i * 0.08)),
+  thud: () => { tone(90, 0.12, 'sine', 0.18, 45); noise(0.08, 0.12, 300); },
+  rose: (n = 1) => { const f = 660 * Math.pow(2, (n - 1) * 2 / 12); tone(f, 0.12, 'sine', 0.1); tone(f * 1.5, 0.2, 'sine', 0.08, 0, 0.07); },
+  reunion: () => [523, 659, 784, 1046, 1318].forEach((f, i) => { tone(f, 0.9 - i * 0.1, 'sine', 0.09, 0, i * 0.11); tone(f / 2, 1.2, 'triangle', 0.05, 0, i * 0.11); }),
+  snuff: () => { noise(0.5, 0.08, 1200); tone(300, 0.6, 'sine', 0.05, 90); },
+  heart: () => { tone(220, 0.25, 'triangle', 0.12, 110); },
+  pause: () => tone(440, 0.08, 'triangle', 0.08, 330),
   windup: () => tone(180, 0.22, 'triangle', 0.07, 320),
   score: () => { tone(880, 0.08, 'square', 0.06); tone(1320, 0.12, 'square', 0.06, 0, 0.06); },
   combo: () => [880, 1108, 1320, 1760].forEach((f, i) => tone(f, 0.1, 'square', 0.06, 0, i * 0.045)),
@@ -67,7 +75,7 @@ const SFX = {
   vanish: () => { tone(500, 0.5, 'sine', 0.1, 120); noise(0.4, 0.06, 4000); },
 };
 
-export const sfx = (name) => SFX[name]?.();
+export const sfx = (name, ...args) => SFX[name]?.(...args);
 
 // Music: a looping bass + arpeggio. Brighter at tier 0, slower, lower and more dissonant each tier.
 const MAJOR = [0, 4, 7, 12, 7, 4, 9, 7];

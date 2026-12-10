@@ -24,6 +24,7 @@ export default {
     { text: "\"I will in Cassio's lodging lose this napkin.\"", cite: '3.3' },
   ],
   lanterns: [[700, 420]],
+  roses: [[820, 520], [180, 420], [500, 320], [40, 320], [760, 220]], // Desdemona's roses: optional pickups, a bonus for all of them
   platforms: [[0, 520, 960], [100, 420, 860], [0, 320, 880], [100, 220, 760], [200, 120, 360]],
   ladders: [[480, 420, 520], [820, 320, 420], [160, 220, 320], [400, 120, 220], [300, 320, 420, 'phantom'], [620, 220, 320, 'phantom']],
   othello: [60, 520],

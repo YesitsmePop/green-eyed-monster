@@ -22,7 +22,8 @@ export default class Hazards {
   // Throws get quicker as the stage goes on (scene.creep: 0 → 1 over the stage).
   queue(ms) {
     this.timer = this.scene.time.delayedCall(ms, () => {
-      if (!this.scene.done) this.scene.iagoWindup(() => this.spawn());
+      if (this.stopped) return;
+      if (!this.scene.done && !this.scene.dying) this.scene.iagoWindup(() => this.spawn());
       this.queue(this.data.spawnEveryMs * (1 - 0.35 * this.scene.creep));
     });
   }
@@ -72,8 +73,19 @@ export default class Hazards {
     }
   }
 
-  clear() {
-    this.group.getChildren().forEach((h) => h.active && h.disableBody(true, true));
+  // No more throws (the stage is ending).
+  stop() {
+    this.stopped = true;
+    this.timer?.remove();
+  }
+
+  // Remove every hazard; poof = with a little puff each, so it reads as them vanishing.
+  clear(poof = false) {
+    this.group.getChildren().forEach((h) => {
+      if (!h.active) return;
+      if (poof) this.scene.burst(h.x, h.y, HALO[h.kind], 6);
+      h.disableBody(true, true);
+    });
   }
 
   // A real ladder whose top the cask is rolling across right now.

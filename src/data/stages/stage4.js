@@ -27,6 +27,7 @@ export default {
     { text: '"This is the night that either makes me or fordoes me quite."', cite: '5.1' },
   ],
   lanterns: [[200, 320]],
+  roses: [[400, 520], [600, 420], [80, 320], [700, 320], [300, 220]], // Desdemona's roses: optional pickups, a bonus for all of them
   platforms: [[0, 520, 960], [80, 420, 880], [0, 320, 420], [520, 320, 360], [100, 220, 780], [560, 120, 400]],
   ladders: [[160, 420, 520], [820, 320, 420], [600, 220, 320], [820, 120, 220], [300, 220, 320, 'phantom'], [480, 420, 520, 'phantom']],
   othello: [60, 520],

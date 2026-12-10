@@ -5,6 +5,7 @@ export default {
   title: 'Cyprus',
   tier: 0,
   mode: 'climb',
+  tutorial: true, // how-to-play prompts
   hazards: ['cask'],
   spawnEveryMs: 3200,
   ladderChance: 0.2, // how often a cask takes a ladder down (more when you're below it)
@@ -30,6 +31,7 @@ export default {
     { text: '"I am not what I am."', cite: '1.1' },
     { text: '"Put money in thy purse."', cite: '1.3' },
   ],
+  roses: [[300, 520], [80, 420], [180, 320], [900, 320], [150, 220]], // Desdemona's roses: optional pickups, a bonus for all of them
   platforms: [[0, 520, 960], [0, 420, 860], [100, 320, 340], [520, 320, 440], [60, 220, 800], [300, 120, 360]],
   ladders: [[520, 420, 520], [240, 320, 420], [800, 320, 420], [700, 220, 320], [480, 120, 220]],
   othello: [60, 520],
