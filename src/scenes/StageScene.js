@@ -624,7 +624,7 @@ export default class StageScene extends Phaser.Scene {
     }
     const off = p.x - WIDTH / 2;
     for (const { img, sway } of this.layers) img.x = WIDTH / 2 - off * sway;
-    p.update(time);
+    p.update(time, delta);
     this.updateShadows();
     if (this.bubble.alpha > 0) this.placeBubble();
     if (this.cleared) { if (this.route) return; this.updateReunion(); return; }

@@ -68,6 +68,7 @@ is the run's score in the game registry (`this.registry.get('score')`), reset on
 
 Debug: open the game with `?debug` (N = skip stage, K = lose a life) and run `await selftest()` in the
 console after changing movement, ladders, the goal or the death sequence. Every case should say `ok: true`.
+Add `&fps=60` to the URL to run as a 60 Hz Chromebook would; movement is tuned to feel the same at any refresh rate.
 
 `npm test` checks every layout: ladders join platforms, Desdemona and the lanterns can be reached
 without phantom ladders, gaps are jumpable (≤ 110 px), roses are reachable, and a cask thrown by Iago rolls all the way

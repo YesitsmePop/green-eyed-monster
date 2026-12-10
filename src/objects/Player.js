@@ -134,7 +134,12 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     return { dir, v, jumpDown: k.jump.isDown };
   }
 
-  update(time) {
+  // Grip is tuned per 60 Hz frame; scale it so 144 Hz monitors and 60 Hz Chromebooks feel the same.
+  grip(delta) {
+    return 1 - Math.pow(1 - GRIP[this.tier], delta / 16.667);
+  }
+
+  update(time, delta = 16.667) {
     const { dir, v, jumpDown } = this.readInput(time);
     const pressed = jumpDown && !this.jumpHeld;
     if (pressed) this.jumpPressedAt = time;
@@ -145,7 +150,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.setTint(confused ? 0xff88ff : slowed ? 0x9fb4ff : 0xffffff);
     this.setAlpha(time < this.invulnUntil && !this.locked && Math.floor(time / 90) % 2 ? 0.35 : 1);
     if (this.eyes) this.eyes.setPosition(this.x + this.facing * 4, this.y - 53).setAlpha(0.45 + Math.sin(time / 180) * 0.25);
-    if (this.reversal) return this.updateTop(time, dir);
+    if (this.reversal) return this.updateTop(time, dir, delta);
 
     if (!this.climbing && v && !(v < 0 && this.upLatch)) {
       const l = this.ladderAt(v);
@@ -155,7 +160,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
 
     const slow = slowed ? 0.55 : 1; // a whisper in the ear drags at him
     const target = dir * SPEED * (1 + 0.05 * this.tier) * slow;
-    this.setVelocityX(Phaser.Math.Linear(this.body.velocity.x, target, GRIP[this.tier]));
+    this.setVelocityX(Phaser.Math.Linear(this.body.velocity.x, target, this.grip(delta)));
     if (dir) { this.facing = dir; this.setFlipX(dir < 0); }
     const grounded = this.grounded;
     if (!grounded) this.fallFrom = Math.min(this.fallFrom, this.y);
@@ -214,9 +219,9 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
   }
 
   // Stage 5: pinned to the top ledge, left/right only.
-  updateTop(time, dir) {
+  updateTop(time, dir, delta) {
     const target = dir * SPEED * 1.1;
-    this.setVelocityX(time < this.throwUntil ? 0 : Phaser.Math.Linear(this.body.velocity.x, target, GRIP[this.tier]));
+    this.setVelocityX(time < this.throwUntil ? 0 : Phaser.Math.Linear(this.body.velocity.x, target, this.grip(delta)));
     if (dir) { this.facing = dir; this.setFlipX(dir < 0); }
     this.x = Phaser.Math.Clamp(this.x, this.reversal.minX, this.reversal.maxX);
     if (time < this.throwUntil || time < this.hurtUntil) return;

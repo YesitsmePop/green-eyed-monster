@@ -16,6 +16,7 @@ const game = new Phaser.Game({
   backgroundColor: '#0d0d12',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   physics: { default: 'arcade', arcade: { gravity: { y: 900 } } },
+  fps: { limit: Number(new URLSearchParams(location.search).get('fps')) || 0 }, // ?fps=60 to test as a Chromebook would run
   scene: [BootScene, TitleScene, StoryScene, StageScene, HudScene, PauseScene],
 });
 
