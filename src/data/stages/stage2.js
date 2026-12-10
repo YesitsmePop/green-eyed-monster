@@ -5,6 +5,8 @@ export default {
   mode: 'climb',
   hazards: ['cask', 'whisper'],
   spawnEveryMs: 2200,
+  ladderChance: 0.35, // how often a cask takes a ladder down (more when you're below it)
+  par: 45, // seconds; finishing faster earns a time bonus
   story: [
     {
       text: '"I\'ll pour this pestilence into his ear"',
@@ -21,9 +23,9 @@ export default {
     { text: '"Reputation is an idle and most false imposition."', cite: '2.3' },
     { text: '"Men should be what they seem."', cite: '3.3' },
   ],
-  lanterns: [[480, 420]], // Emilia's truth
-  platforms: [[0, 520, 960], [0, 420, 900], [100, 320, 860], [0, 220, 860], [380, 120, 400]],
-  ladders: [[800, 420, 520], [880, 320, 420], [150, 220, 320], [560, 120, 220]],
+  lanterns: [[60, 320]], // Emilia's truth
+  platforms: [[0, 520, 960], [0, 420, 880], [0, 320, 420], [500, 320, 460], [100, 220, 760], [380, 120, 400]],
+  ladders: [[300, 420, 520], [180, 320, 420], [840, 320, 420], [380, 220, 320], [700, 220, 320], [620, 120, 220]],
   othello: [60, 520],
   desdemona: [740, 120],
   iago: [420, 120],

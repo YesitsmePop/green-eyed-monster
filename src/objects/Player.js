@@ -5,9 +5,12 @@ import { SCALE } from '../sprites.js';
 const SPEED = 180;
 const JUMP = -380; // apex ~80px: clears a cask, can't hop up a 100px storey without a ladder
 const CLIMB = 110;
-const LADDER_GRAB = 14; // how close (px) to a ladder's x you must be to grab it
+const LADDER_GRAB = 18; // how close (px) to a ladder's x you must be to grab it
 // Control gets looser as jealousy grows: how fast he reaches his target speed each frame (1 = instant).
-const GRIP = [0.55, 0.42, 0.32, 0.24, 0.18];
+const GRIP = [0.6, 0.5, 0.42, 0.35, 0.3];
+const COYOTE = 90; // ms after leaving a ledge you can still jump
+const BUFFER = 130; // ms a jump press is remembered before landing
+const JUMP_CUT = -170; // releasing SPACE early caps the rise: short hops
 
 // Othello: run, jump, climb ladders. Look depends on the stage's tier (0 noble … 4 monster).
 // `reversal` = {minX, maxX} pins him to the top ledge (stage 5): no jumping, no ladders.
@@ -31,6 +34,11 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.throwUntil = 0;
     this.stepAt = 0;
     this.wasGrounded = true;
+    this.groundedAt = 0;
+    this.jumpPressedAt = -1e9;
+    this.jumpHeld = false;
+    this.jumping = false;
+    this.combo = 0; // hazards cleared in the current jump
     this.revealed = () => false; // set by the scene: true while a truth lantern is lit
     this.keys = scene.input.keyboard.addKeys({
       left: 'LEFT', right: 'RIGHT', up: 'UP', down: 'DOWN',
@@ -85,6 +93,8 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     const slow = time < this.slowUntil ? 0.55 : 1; // a whisper in the ear drags at him
     const dir = ((k.right.isDown || k.d.isDown) - (k.left.isDown || k.a.isDown)) * flip;
     const v = (k.down.isDown || k.s.isDown) - (k.up.isDown || k.w.isDown);
+    if (k.jump.isDown && !this.jumpHeld) this.jumpPressedAt = time;
+    this.jumpHeld = k.jump.isDown;
 
     this.setTint(flip < 0 ? 0xff88ff : time < this.slowUntil ? 0x9fb4ff : 0xffffff);
     this.setAlpha(time < this.invulnUntil && time > this.shieldUntil && Math.floor(time / 90) % 2 ? 0.35 : 1);
@@ -123,14 +133,23 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.setVelocityX(this.reversal && time < this.throwUntil ? 0 : Phaser.Math.Linear(this.body.velocity.x, target, GRIP[this.tier]));
     if (dir) { this.facing = dir; this.setFlipX(dir < 0); }
     const grounded = this.body.blocked.down;
+    if (grounded) { this.groundedAt = time; this.jumping = false; this.combo = 0; }
     if (grounded && !this.wasGrounded) this.scene.fx?.dust.explode(5, this.x, this.y);
     this.wasGrounded = grounded;
     if (grounded && dir && time > this.stepAt) { sfx('step'); this.stepAt = time + 230; if (this.tier < 4) this.scene.fx?.dust.explode(1, this.x - this.facing * 6, this.y); }
-    if (!this.reversal && k.jump.isDown && grounded) { this.setVelocityY(JUMP); sfx('jump'); this.scene.fx?.dust.explode(6, this.x, this.y); }
+    if (!this.reversal && time - this.jumpPressedAt < BUFFER && time - this.groundedAt < COYOTE && !this.jumping) {
+      this.setVelocityY(JUMP);
+      this.jumping = true;
+      this.jumpPressedAt = this.groundedAt = -1e9;
+      sfx('jump');
+      this.scene.fx?.dust.explode(6, this.x, this.y);
+    }
+    if (this.jumping && !k.jump.isDown && this.body.velocity.y < JUMP_CUT) this.setVelocityY(JUMP_CUT);
     if (this.reversal) this.x = Phaser.Math.Clamp(this.x, this.reversal.minX, this.reversal.maxX);
 
     if (time < this.throwUntil) return; // throw animation owns the sprite
-    if (!grounded) this.anim('jump');
+    if (!grounded && !this.jumping && time - this.groundedAt < COYOTE) this.anim('run'); // coyote: still looks grounded
+    else if (!grounded) this.anim('jump');
     else if (Math.abs(this.body.velocity.x) > 25) { this.anim('run'); this.anims.msPerFrame = 1000 / (9 + Math.abs(this.body.velocity.x) / 20); }
     else this.anim('idle');
   }

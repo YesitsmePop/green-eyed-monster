@@ -8,8 +8,13 @@ export default class TitleScene extends Phaser.Scene {
   }
 
   create() {
-    this.add.image(WIDTH / 2, HEIGHT / 2, 'bg-3');
-    this.add.rectangle(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT, 0x000000, 0.35);
+    // Cyprus at dusk, drifting slowly, under a dark veil.
+    const layers = [['far', 0.78], ['mid', 1.08], ['fore', 1.1]].map(([k, sc]) => this.add.image(WIDTH / 2, HEIGHT / 2, `bg1-${k}`).setScale(sc));
+    layers.forEach((img, i) => this.tweens.add({ targets: img, x: WIDTH / 2 - 12 * (i + 1), yoyo: true, repeat: -1, duration: 9000, ease: 'Sine.easeInOut' }));
+    this.add.rectangle(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT, 0x050a08, 0.72);
+    this.add.sprite(WIDTH / 2 - 250, 470, 'othello-t0').setOrigin(0.5, 1).setScale(0.9).setTint(0x506050).play('othello-t0-idle');
+    this.add.sprite(WIDTH / 2 + 250, 470, 'iago-t0').setOrigin(0.5, 1).setScale(0.9).setTint(0x506050).setFlipX(true).play('iago-t0-idle');
+    this.registry.set('score', 0);
     // Two green eyes open in the dark, then the title appears.
     const eyes = [WIDTH / 2 - 60, WIDTH / 2 + 60].map((x) =>
       this.add.image(x, 150, 'glow').setTint(0x66ff44).setBlendMode(Phaser.BlendModes.ADD).setScale(0.1).setAlpha(0));

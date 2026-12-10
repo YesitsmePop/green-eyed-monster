@@ -60,6 +60,10 @@ const SFX = {
   stab: () => { noise(0.12, 0.25, 1500); tone(700, 0.1, 'square', 0.1, 200); },
   card: () => tone(330, 0.12, 'triangle', 0.08),
   pickup: () => [660, 880, 1320].forEach((f, i) => tone(f, 0.3, 'sine', 0.1, 0, i * 0.08)),
+  windup: () => tone(180, 0.22, 'triangle', 0.07, 320),
+  score: () => { tone(880, 0.08, 'square', 0.06); tone(1320, 0.12, 'square', 0.06, 0, 0.06); },
+  combo: () => [880, 1108, 1320, 1760].forEach((f, i) => tone(f, 0.1, 'square', 0.06, 0, i * 0.045)),
+  clang: () => { tone(1500, 0.12, 'square', 0.06, 900); noise(0.08, 0.1, 5000); },
   vanish: () => { tone(500, 0.5, 'sine', 0.1, 120); noise(0.4, 0.06, 4000); },
 };
 

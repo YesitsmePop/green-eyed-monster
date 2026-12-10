@@ -5,6 +5,8 @@ export default {
   mode: 'climb',
   hazards: ['cask', 'whisper', 'handkerchief'],
   spawnEveryMs: 2000,
+  ladderChance: 0.35, // how often a cask takes a ladder down (more when you're below it)
+  par: 50, // seconds; finishing faster earns a time bonus
   story: [
     {
       text: '"Give me the ocular proof"',
@@ -21,9 +23,9 @@ export default {
     { text: '"Look to your wife; observe her well with Cassio."', cite: '3.3' },
     { text: "\"I will in Cassio's lodging lose this napkin.\"", cite: '3.3' },
   ],
-  lanterns: [[640, 320]],
-  platforms: [[0, 520, 960], [40, 420, 920], [0, 320, 900], [120, 220, 840], [200, 120, 360]],
-  ladders: [[900, 420, 520], [60, 320, 420], [880, 220, 320], [300, 120, 220], [500, 320, 420, 'phantom']],
+  lanterns: [[700, 420]],
+  platforms: [[0, 520, 960], [100, 420, 860], [0, 320, 880], [100, 220, 760], [200, 120, 360]],
+  ladders: [[480, 420, 520], [820, 320, 420], [160, 220, 320], [400, 120, 220], [300, 320, 420, 'phantom'], [620, 220, 320, 'phantom']],
   othello: [60, 520],
   desdemona: [240, 120],
   iago: [520, 120],

@@ -8,6 +8,8 @@ export default {
   outro: [{ text: '"Put out the light, and then put out the light."', cite: '5.2', note: 'He reaches her bedside. The light goes out.' }],
   hazards: ['cask', 'whisper', 'handkerchief'],
   spawnEveryMs: 1900,
+  ladderChance: 0.4, // how often a cask takes a ladder down (more when you're below it)
+  par: 55, // seconds; finishing faster earns a time bonus
   story: [
     {
       text: '"They are not ever jealous for the cause, / But jealous for they\'re jealous. It is a monster / Begot upon itself, born on itself."',
@@ -24,9 +26,9 @@ export default {
     { text: '"Work on, my medicine, work!"', cite: '4.1' },
     { text: '"This is the night that either makes me or fordoes me quite."', cite: '5.1' },
   ],
-  lanterns: [[420, 320]],
-  platforms: [[0, 520, 960], [0, 420, 880], [80, 320, 880], [0, 220, 880], [560, 120, 400]],
-  ladders: [[160, 420, 520], [820, 320, 420], [140, 220, 320], [780, 120, 220], [400, 220, 320, 'phantom'], [520, 420, 520, 'phantom']],
+  lanterns: [[200, 320]],
+  platforms: [[0, 520, 960], [80, 420, 880], [0, 320, 420], [520, 320, 360], [100, 220, 780], [560, 120, 400]],
+  ladders: [[160, 420, 520], [820, 320, 420], [600, 220, 320], [820, 120, 220], [300, 220, 320, 'phantom'], [480, 420, 520, 'phantom']],
   othello: [60, 520],
   desdemona: [880, 120],
   iago: [600, 120],

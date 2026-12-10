@@ -129,7 +129,27 @@ function backdrop(g, i) {
   if (i === 3) g.fillStyle(0x3a0d16, 0.5).fillRect(300, 380, 360, 120); // the bed
 }
 
+// Stage 4's night: black with a soft hole in the middle. Drawn small, shown at 4x (1920x1080) so it covers
+// the screen wherever Othello carries the light.
+function darkness(scene) {
+  if (scene.textures.exists('darkness')) return;
+  const W = 480, H = 270;
+  const tex = scene.textures.createCanvas('darkness', W, H);
+  const c = tex.context;
+  c.fillStyle = '#000';
+  c.fillRect(0, 0, W, H);
+  c.globalCompositeOperation = 'destination-out';
+  const g = c.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, 54);
+  g.addColorStop(0, 'rgba(0,0,0,1)');
+  g.addColorStop(0.45, 'rgba(0,0,0,0.92)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = g;
+  c.fillRect(0, 0, W, H);
+  tex.refresh();
+}
+
 export function makeTextures(scene) {
+  darkness(scene);
   for (let t = 0; t < 5; t++) make(scene, `othello-t${t}`, 40, 64, (g) => othello(g, t));
   make(scene, 'desdemona', 40, 64, desdemona);
   make(scene, 'desdemona-dead', 64, 28, desdemonaDead);

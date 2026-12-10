@@ -47,6 +47,9 @@ export default class StoryScene extends Phaser.Scene {
         if (c === full.length) this.tweens.add({ targets: note, alpha: 1, duration: 500 });
       } });
       sfx('card');
+      if (isEnding && i === cards.length - 1) {
+        this.add.text(WIDTH / 2, HEIGHT - 70, `Final score ${this.registry.get('score') ?? 0}`, { ...FONT, fontSize: '18px', color: '#8a8575' }).setOrigin(0.5);
+      }
     };
     show();
 

@@ -7,6 +7,8 @@ export default {
   mode: 'climb',
   hazards: ['cask'],
   spawnEveryMs: 2500,
+  ladderChance: 0.3, // how often a cask takes a ladder down (more when you're below it)
+  par: 40, // seconds; finishing faster earns a time bonus
   story: [
     {
       text: '"She loved me for the dangers I had passed, / And I loved her that she did pity them."',
@@ -28,8 +30,8 @@ export default {
     { text: '"I am not what I am."', cite: '1.1' },
     { text: '"Put money in thy purse."', cite: '1.3' },
   ],
-  platforms: [[0, 520, 960], [80, 420, 880], [0, 320, 860], [100, 220, 860], [300, 120, 360]],
-  ladders: [[880, 420, 520], [150, 320, 420], [800, 220, 320], [480, 120, 220]],
+  platforms: [[0, 520, 960], [0, 420, 860], [100, 320, 340], [520, 320, 440], [60, 220, 800], [300, 120, 360]],
+  ladders: [[520, 420, 520], [240, 320, 420], [800, 320, 420], [700, 220, 320], [480, 120, 220]],
   othello: [60, 520],
   desdemona: [620, 120],
   iago: [340, 120],
