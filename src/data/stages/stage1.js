@@ -6,9 +6,9 @@ export default {
   tier: 0,
   mode: 'climb',
   hazards: ['cask'],
-  spawnEveryMs: 2800,
-  ladderChance: 0.25, // how often a cask takes a ladder down (more when you're below it)
-  par: 40, // seconds; finishing faster earns a time bonus
+  spawnEveryMs: 3200,
+  ladderChance: 0.2, // how often a cask takes a ladder down (more when you're below it)
+  par: 30, // seconds; finishing faster earns a time bonus
   story: [
     {
       text: '"She loved me for the dangers I had passed, / And I loved her that she did pity them."',

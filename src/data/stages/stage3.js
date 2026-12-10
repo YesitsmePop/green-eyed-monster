@@ -6,7 +6,7 @@ export default {
   hazards: ['cask', 'whisper', 'handkerchief'],
   spawnEveryMs: 2000,
   ladderChance: 0.35, // how often a cask takes a ladder down (more when you're below it)
-  par: 50, // seconds; finishing faster earns a time bonus
+  par: 40, // seconds; finishing faster earns a time bonus
   story: [
     {
       text: '"Give me the ocular proof"',

@@ -10,7 +10,7 @@ const LADDER_GRAB = 18; // how close (px) to a ladder's x you must be to grab it
 const GRIP = [0.6, 0.5, 0.42, 0.35, 0.3];
 const COYOTE = 90; // ms after leaving a ledge you can still jump
 const BUFFER = 130; // ms a jump press is remembered before landing
-const JUMP_CUT = -170; // releasing SPACE early caps the rise: short hops
+const JUMP_CUT = -240; // releasing SPACE early caps the rise: short hops (a quick tap still clears a cask)
 
 // Othello: run, jump, climb ladders. Look depends on the stage's tier (0 noble … 4 monster).
 // `reversal` = {minX, maxX} pins him to the top ledge (stage 5): no jumping, no ladders.
@@ -32,6 +32,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.slowUntil = 0;
     this.shieldUntil = 0;
     this.throwUntil = 0;
+    this.hurtUntil = 0;
     this.stepAt = 0;
     this.wasGrounded = true;
     this.groundedAt = 0;
@@ -75,6 +76,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.setClimbing(false);
     this.setPosition(x, y).setVelocity(0, 0);
     this.invulnUntil = this.scene.time.now + 1800;
+    this.hurtUntil = this.scene.time.now + 350; // hold the hurt pose for a beat
     this.confusedUntil = this.slowUntil = 0;
   }
 
@@ -147,7 +149,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     if (this.jumping && !k.jump.isDown && this.body.velocity.y < JUMP_CUT) this.setVelocityY(JUMP_CUT);
     if (this.reversal) this.x = Phaser.Math.Clamp(this.x, this.reversal.minX, this.reversal.maxX);
 
-    if (time < this.throwUntil) return; // throw animation owns the sprite
+    if (time < this.throwUntil || time < this.hurtUntil) return; // throw/hurt animation owns the sprite
     if (!grounded && !this.jumping && time - this.groundedAt < COYOTE) this.anim('run'); // coyote: still looks grounded
     else if (!grounded) this.anim('jump');
     else if (Math.abs(this.body.velocity.x) > 25) { this.anim('run'); this.anims.msPerFrame = 1000 / (9 + Math.abs(this.body.velocity.x) / 20); }

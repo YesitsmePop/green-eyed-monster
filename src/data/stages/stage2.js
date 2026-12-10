@@ -6,7 +6,7 @@ export default {
   hazards: ['cask', 'whisper'],
   spawnEveryMs: 2200,
   ladderChance: 0.35, // how often a cask takes a ladder down (more when you're below it)
-  par: 45, // seconds; finishing faster earns a time bonus
+  par: 35, // seconds; finishing faster earns a time bonus
   story: [
     {
       text: '"I\'ll pour this pestilence into his ear"',

@@ -225,6 +225,8 @@ export default class StageScene extends Phaser.Scene {
   // Called by Hazards when the player touches one.
   onHazard(h) {
     if (!h.active || this.done) return;
+    // A cask rolling on the floor above only grazes his head through the ledge: not a hit.
+    if (h.kind === 'cask' && !h.descending && h.body.blocked.down && this.player.body.bottom - h.body.bottom > 30) return;
     if (h.kind === 'handkerchief') {
       h.disableBody(true, true);
       this.player.confuse(2000);
@@ -327,6 +329,8 @@ export default class StageScene extends Phaser.Scene {
   updateIago(time, delta) {
     if (this.iagoDown) return;
     const ia = this.iago;
+    const x0 = ia.x;
+    this.iagoVx = 0;
     if (time < this.stunUntil) { ia.anims.play('iago-t0-idle', true); return; }
     ia.clearTint();
     // Each wound slows him; the longer you take, the bolder he gets.
@@ -350,6 +354,15 @@ export default class StageScene extends Phaser.Scene {
       ia.anims.play('iago-t0-walk', true);
       if (Math.abs(d) < 26) this.loseLife();
     }
+    this.iagoVx = ((ia.x - x0) / delta) * 1000;
+  }
+
+  // Would a sword dropped now hit Iago? Leads him by his speed over the sword's fall time (vy0 60, g 900).
+  onTarget() {
+    if (this.iagoDown) return false;
+    const dy = Math.max(0, this.iago.y - this.player.y);
+    const t = (-60 + Math.sqrt(3600 + 1800 * dy)) / 900;
+    return this.time.now + t * 1000 > this.stunUntil && Math.abs(this.iago.x + (this.iagoVx ?? 0) * t - this.player.x) < 22;
   }
 
   // Stages 1–4: Iago strolls his ledge between throws, so they don't all come from one spot.
@@ -388,7 +401,7 @@ export default class StageScene extends Phaser.Scene {
     if (this.route) {
       this.updateIago(time, delta);
       this.swords.getChildren().forEach((s) => s.active && s.y > 580 && s.disableBody(true, true));
-      const onTarget = Math.abs(this.iago.x - this.player.x) < 22 && !this.iagoDown;
+      const onTarget = this.onTarget();
       this.beam.setPosition(this.player.x, this.player.y).setSize(onTarget ? 6 : 4, HEIGHT - this.player.y)
         .setFillStyle(onTarget ? 0xff8080 : 0xd8ffd0, onTarget ? 0.32 : 0.14);
     } else if (!this.done) this.paceIago(time, delta);

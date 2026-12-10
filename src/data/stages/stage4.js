@@ -9,7 +9,7 @@ export default {
   hazards: ['cask', 'whisper', 'handkerchief'],
   spawnEveryMs: 1900,
   ladderChance: 0.4, // how often a cask takes a ladder down (more when you're below it)
-  par: 55, // seconds; finishing faster earns a time bonus
+  par: 45, // seconds; finishing faster earns a time bonus
   story: [
     {
       text: '"They are not ever jealous for the cause, / But jealous for they\'re jealous. It is a monster / Begot upon itself, born on itself."',
