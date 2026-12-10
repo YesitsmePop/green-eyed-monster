@@ -39,7 +39,7 @@ Days 1–7 **code** is done with placeholder art/sound: movement, ladders, lives
 
 ## Not doing
 
-Touch controls, high scores, save games, settings, extra stages.
+Touch controls, online high scores, full save games, settings beyond sound, extra stages.
 
 
 ## Visual + depth pass (done)
@@ -60,3 +60,12 @@ Touch controls, high scores, save games, settings, extra stages.
 - [x] `npm test` checks reachability and cask paths
 - [ ] Hand-play every stage at human speed and tune `spawnEveryMs` / `ladderChance` / `par`
 
+## Game-feel pass 2 (done)
+- [x] Ladder logic rewritten: no re-grab loop at the top when holding Up, reverse mid-ladder, hop off with SPACE
+- [x] Reaching Desdemona: distance check on her floor (old hitbox was offset into the floor below) + reunion scene
+- [x] Hit sequence (hit-stop, knockback, cracked heart, iris respawn); game over iris
+- [x] Pause menu; title menu with Chapters (unlocks saved) and How to play; best score
+- [x] Roses to collect in stages 1–4; stage-1 prompts; contact shadows; casks teeter before a ladder slide
+- [x] New synth music (scheduled sequencer, darker song per tier)
+- [x] `?debug` self-tests (`await selftest()`)
+- [ ] Hand-play at human speed on a school Chromebook; listen to the music and SFX by ear

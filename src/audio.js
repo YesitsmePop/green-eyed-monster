@@ -104,11 +104,14 @@ function note(freq, at, dur, type, vol, attack = 0.005) {
   o.stop(at + dur + 0.05);
 }
 
+let hatBuf;
 function hat(at, vol) {
-  const n = Math.floor(ctx.sampleRate * 0.04), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  if (!hatBuf) { // one short noise burst, made once
+    const n = Math.floor(ctx.sampleRate * 0.04), d = (hatBuf = ctx.createBuffer(1, n, ctx.sampleRate)).getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  }
   const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-  src.buffer = buf;
+  src.buffer = hatBuf;
   f.type = 'highpass';
   f.frequency.value = 7000;
   g.gain.value = vol;
@@ -151,6 +154,7 @@ export function startMusic(tier) {
   let next = ctx.currentTime + 0.1;
   step = 0;
   timer = setInterval(() => {
+    if (next < ctx.currentTime) next = ctx.currentTime + 0.05; // a throttled background tab: skip, don't pile up notes
     while (next < ctx.currentTime + 0.25) playStep(song, step++, next, eighth), next += eighth;
   }, 50);
 }

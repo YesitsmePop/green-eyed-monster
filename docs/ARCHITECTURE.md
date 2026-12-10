@@ -33,9 +33,12 @@ src/
   config.js                 shared constants (screen size, colors, physics numbers)
   scenes/
     BootScene.js            loads all assets; makes placeholder art until real art exists
-    TitleScene.js           title screen
+    TitleScene.js           title menu: Begin, Chapters, How to play
+    PauseScene.js           pause overlay (Esc/P): resume, restart, sound, quit
     StoryScene.js           shows a stage's story cards, then starts that stage (also shows the ending)
     StageScene.js           plays one stage, built from its data file
+  save.js                   unlocked chapters + best score in localStorage (guarded; storage may be blocked)
+  debug/selftest.js         ?debug only: `await selftest()` drives real key states through ladder/goal/hit/pause/stage-5 cases
   data/
     stages/index.js         the ordered list of stages
     stages/stage1.js … 5    one file per stage: layout, hazards, tier, story text
@@ -63,8 +66,11 @@ Scenes pass the stage index with `this.scene.start('Story', { stage: 0 })` (0 = 
 `Story` with `stage` past the last stage shows the ending cards. The only other shared value
 is the run's score in the game registry (`this.registry.get('score')`), reset on the title screen.
 
+Debug: open the game with `?debug` (N = skip stage, K = lose a life) and run `await selftest()` in the
+console after changing movement, ladders, the goal or the death sequence. Every case should say `ok: true`.
+
 `npm test` checks every layout: ladders join platforms, Desdemona and the lanterns can be reached
-without phantom ladders, gaps are jumpable (≤ 110 px), and a cask thrown by Iago rolls all the way
+without phantom ladders, gaps are jumpable (≤ 110 px), roses are reachable, and a cask thrown by Iago rolls all the way
 down instead of leaving the screen. Run it after any layout change.
 
 ## Data-driven stages
@@ -85,6 +91,8 @@ export default {
   ladderChance: 0.3,          // how often a cask slides down a ladder it rolls past
   par: 45,                    // seconds; faster clears earn a time bonus
   lanterns: [[x, y]],         // optional: Emilia's truth lanterns
+  roses: [[x, y]],            // optional: five roses to collect (feet positions on platforms)
+  tutorial: true,             // optional: stage 1's climb/jump prompts
   dark: true, outro: [...],   // optional: stage 4's night, cards shown after reaching Desdemona
   story: [{ text: '…', cite: '2.1', note: '…' }],
   platforms: [[x, y, width]], // pixel coords on the 960×540 screen, y = top surface

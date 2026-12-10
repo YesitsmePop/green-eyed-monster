@@ -155,6 +155,78 @@ export function installSelftest(game) {
       release();
       return { ok: fell && p.x > 330, info: { y: p.y, x: p.x } };
     },
+    async reachAndHitSameTick() { // whichever lands first wins; the other must be ignored
+      const out = [];
+      for (const order of ['reachFirst', 'hitFirst']) {
+        const s = await fresh(0, 300, 520);
+        s.player.invulnUntil = 0;
+        s.player.setPosition(594, 120); // same tick: no frame runs between these lines
+        if (order === 'reachFirst') { s.reachGoal(); s.loseLife(); } else { s.loseLife(); s.reachGoal(); }
+        await wait(2200);
+        out.push({ order, cleared: s.cleared, lives: s.lives, dying: s.dying, locked: s.player.locked });
+      }
+      const [a, b] = out;
+      return { ok: a.cleared && a.lives === 3 && !b.cleared && b.lives === 2 && !b.dying && !b.locked, info: out };
+    },
+    async vulnerableRuns() { // real hazards, Othello mortal, standing still: state must stay sane and each hit cost one life
+      const bad = [], hitsPer = [];
+      for (const st of [0, 1, 2, 3]) {
+        game.scene.getScenes(true).forEach((x) => game.scene.stop(x.scene.key));
+        game.scene.start('Stage', { stage: st });
+        await wait(400);
+        const s = stageScene();
+        s.player.setPosition(480, s.data_.othello[1]);
+        let dyingSince = 0, lastLives = s.lives, hits = 0;
+        const t0 = performance.now();
+        while (performance.now() - t0 < 20000 && s.sys.isActive() && s.lives > 0) {
+          const now = performance.now(), p = s.player;
+          if (p.locked && !s.cleared && !s.dying) bad.push(`s${st} locked while free`);
+          if (s.dying) { dyingSince ||= now; if (now - dyingSince > 2600) { bad.push(`s${st} dying stuck`); break; } } else dyingSince = 0;
+          if (s.lives < lastLives - 1) bad.push(`s${st} lost ${lastLives - s.lives} at once`);
+          if (s.lives < lastLives) hits++;
+          lastLives = s.lives;
+          await wait(16);
+        }
+        hitsPer.push(hits); // a still target is not always reached; the death path itself is covered by hitWhileClimbing
+      }
+      return { ok: !bad.length, info: { bad, hitsPer } };
+    },
+    async stage5Full() { // aim with the beam's prediction until Iago kneels, then follow the flow to the outro
+      const s = await fresh(4);
+      s.player.invulnUntil = 0;
+      const k = keys();
+      const t0 = performance.now();
+      while (!s.iagoDown && performance.now() - t0 < 40000 && s.lives > 0) {
+        const dy = Math.max(0, s.iago.y - s.player.y), t = (-60 + Math.sqrt(3600 + 1800 * dy)) / 900;
+        const aim = s.iago.x + (s.iagoVx ?? 0) * t - s.player.x;
+        k.left.isDown = aim < -10;
+        k.right.isDown = aim > 10;
+        if (s.onTarget()) s.throwSword();
+        await wait(16);
+      }
+      release();
+      const wounds = s.wounds;
+      await wait(5500);
+      const scenes = game.scene.getScenes(true).map((x) => x.scene.key);
+      return { ok: wounds >= 8 && scenes.includes('Story'), info: { wounds, lives: s.lives, secs: Math.round((performance.now() - t0) / 1000), scenes } };
+    },
+    async titleFlow() { // quit to title twice: one ENTER listener, no stage music left playing
+      for (let i = 0; i < 2; i++) {
+        const s = await fresh(1);
+        s.pauseGame();
+        await wait(200);
+        game.scene.getScene('Pause').leave('Title');
+        await wait(600);
+      }
+      const t = game.scene.getScene('Title');
+      const n = t.input.keyboard.listenerCount('keydown-ENTER');
+      t.showChapters();
+      t.sel = 2;
+      t.items[2].go();
+      await wait(800);
+      const story = game.scene.isActive('Story');
+      return { ok: n === 1 && story, info: { enterListeners: n, story } };
+    },
     async pauseResume() {
       const s = await fresh(0, 300, 520);
       keys().right.isDown = true;

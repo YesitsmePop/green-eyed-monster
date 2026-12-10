@@ -21,6 +21,7 @@ export default class TitleScene extends Phaser.Scene {
     this.add.sprite(WIDTH / 2 + 300, 500, 'iago-t0').setOrigin(0.5, 1).setScale(0.9).setFlipX(true).play('iago-t0-idle');
     this.registry.set('score', 0);
     this.cameras.main.fadeIn(500);
+    startMusic(0); // back from a stage: swap its song for the title's (no-op before the first key press)
     // Two green eyes open in the dark, then the title appears.
     const eyes = [WIDTH / 2 - 60, WIDTH / 2 + 60].map((x) =>
       this.add.image(x, 110, 'glow').setTint(0x66ff44).setBlendMode(Phaser.BlendModes.ADD).setScale(0.1).setAlpha(0));

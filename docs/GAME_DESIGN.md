@@ -86,8 +86,17 @@ Each stage is one file in `src/data/stages/`. One new idea per stage; old hazard
 - **Controls forgive:** a short grace period to jump after running off a ledge, an early jump press is remembered, and releasing SPACE early makes a short hop.
 - **Iago is readable:** he paces his ledge and flashes/winds up before every throw. Throws speed up as a stage goes on.
 - **Casks** zigzag down the floors, bounce off the citadel walls, burst on the ground floor, and sometimes slide down a ladder (more often when you're below it).
-- **Score** (kept only for the current run, no saving): jump a cask +100 (two in one jump ×2, three ×4), Emilia's lantern +500, a sword wound on Iago +250, and a tally after stages 1–3 (time under par + lives left). Stages 4 and 5 end quietly, with no tally: there is nothing to celebrate.
+- **Roses** (stages 1–4): five per stage to pick up for Desdemona, +200 each, +1000 for all five. Optional, but they pull you off the safe route.
+- **Reaching Desdemona:** be on her floor and walk up to her. Othello takes the last steps himself, they turn to each other, hearts, then the tally. Stage 4 instead ends with the candle going out.
+- **Getting hit:** a short freeze, Othello is knocked back, a heart cracks, and the screen irises back to the stage start (no instant teleport).
+- **Score** (for the current run; the best score is remembered on this computer): jump a cask +100 (two in one jump ×2, three ×4), Emilia's lantern +500, a sword wound on Iago +250, and a tally after stages 1–3 (time under par + lives left). Stages 4 and 5 end quietly, with no tally: there is nothing to celebrate.
 - Losing all lives restarts the stage and its score.
+
+## Menus and progress
+
+- **Title:** Begin, Chapters, How to play. A chapter unlocks once you reach it, so a class demo can jump straight to stage 4 or 5. Progress and the best score are kept in the browser (`localStorage`); if a school computer blocks storage the game still works, it just forgets.
+- **Pause:** ESC or P (and automatically when the tab loses focus): Resume, Restart stage, Sound, Quit to title.
+- **Stage 1 teaches:** short prompts for climbing and jumping the first time they matter.
 
 ## Story cards
 
@@ -101,4 +110,4 @@ Between stages: a dark card with one or two lines from the play, the act.scene c
 
 ## Out of scope
 
-High scores, saving, settings menus, difficulty levels, mobile/touch, more than 5 stages.
+Online high scores, full save games, settings beyond sound on/off, difficulty levels, mobile/touch, more than 5 stages.
