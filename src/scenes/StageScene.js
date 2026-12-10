@@ -193,7 +193,8 @@ export default class StageScene extends Phaser.Scene {
   }
 
   speak({ text, cite }) {
-    this.bubble.setText(`${text}  — ${cite}`).setPosition(Phaser.Math.Clamp(this.iago.x, 170, WIDTH - 170), this.iago.y - 84);
+    const side = this.goal.x > this.iago.x ? -1 : 1; // beside him, away from Desdemona, clear of the HUD
+    this.bubble.setText(`${text}  — ${cite}`).setPosition(Phaser.Math.Clamp(this.iago.x + side * 190, 160, WIDTH - 160), this.iago.y - 12);
     this.tweens.killTweensOf(this.bubble);
     this.bubble.setAlpha(0);
     this.tweens.add({ targets: this.bubble, alpha: 1, duration: 250, hold: 2600, yoyo: true });
