@@ -69,3 +69,8 @@ Touch controls, online high scores, full save games, settings beyond sound, extr
 - [x] New synth music (scheduled sequencer, darker song per tier)
 - [x] `?debug` self-tests (`await selftest()`)
 - [ ] Hand-play at human speed on a school Chromebook; listen to the music and SFX by ear
+
+## Visual + feel pass 3
+- [x] Story cards staged as a tableau: the stage's backdrop drifting behind the text, Othello (current tier) in a spotlight, Iago in the shadows growing more visible each stage, rising motes (warm → green)
+- [x] Casks land with a squash and a bigger dust puff
+- [x] Stages 3–5: Othello's heartbeat, faster and louder as jealousy rises; the green vignette pulses on each beat (stage 4: the darkness closes in)

@@ -66,6 +66,7 @@ const SFX = {
   rose: (n = 1) => { const f = 660 * Math.pow(2, (n - 1) * 2 / 12); tone(f, 0.12, 'sine', 0.1); tone(f * 1.5, 0.2, 'sine', 0.08, 0, 0.07); },
   reunion: () => [523, 659, 784, 1046, 1318].forEach((f, i) => { tone(f, 0.9 - i * 0.1, 'sine', 0.09, 0, i * 0.11); tone(f / 2, 1.2, 'triangle', 0.05, 0, i * 0.11); }),
   snuff: () => { noise(0.5, 0.08, 1200); tone(300, 0.6, 'sine', 0.05, 90); },
+  beat: (v = 0.1) => { tone(62, 0.14, 'sine', v, 40); tone(55, 0.16, 'sine', v * 0.7, 36, 0.17); }, // lub-dub
   heart: () => { tone(220, 0.25, 'triangle', 0.12, 110); },
   pause: () => tone(440, 0.08, 'triangle', 0.08, 330),
   windup: () => tone(180, 0.22, 'triangle', 0.07, 320),

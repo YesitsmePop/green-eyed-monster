@@ -33,7 +33,12 @@ export default class Hazards {
     h.landed = true;
     h.dir = h.first ?? (plat.x + plat.displayWidth / 2 > h.x ? 1 : -1);
     h.first = null;
-    if (h.body.velocity.y > 200) this.scene.fx.dust.explode(3, h.x, h.body.bottom);
+    if (h.body.velocity.y > 200) { // a heavy landing: dust and a squash
+      this.scene.fx.dust.explode(7, h.x, h.body.bottom);
+      this.scene.tweens.killTweensOf(h);
+      h.setScale(0.6, 0.4);
+      this.scene.tweens.add({ targets: h, scaleX: 0.5, scaleY: 0.5, duration: 160, ease: 'Back.easeOut' });
+    }
   }
 
   spawn() {
@@ -43,6 +48,7 @@ export default class Hazards {
     const h = this.group.get(x, y, kind);
     if (!h) return;
     h.enableBody(true, x, y, true, true);
+    this.scene.tweens.killTweensOf(h); // a pooled cask may still be mid-squash
     h.anims.stop();
     h.setTexture(kind).setScale(0.5).setDepth(this.scene.dark ? 16 : 5).setAlpha(1).setAngle(0).setVelocity(0, 0);
     if (this.scene.anims.exists(kind)) h.play(kind);

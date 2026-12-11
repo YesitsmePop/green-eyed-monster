@@ -41,6 +41,7 @@ export default class StageScene extends Phaser.Scene {
     this.startedAt = null; // set on the first update: the scene clock is stale during create() after a restart
     this.creep = 0;
     this.jealousy = 0;
+    this.beatAt = this.lastBeat = null;
     this.wounds = 0;
     this.throws = 0;
     this.revealUntil = 0;
@@ -617,9 +618,10 @@ export default class StageScene extends Phaser.Scene {
     this.startedAt ??= time;
     this.drawIris();
     const p = this.player;
+    const pulse = this.lastBeat === null ? 0 : Math.exp(-(time - this.lastBeat) / 150); // 1 on a heartbeat, fading
     if (this.dark) {
       this.dark.setPosition(p.x, p.y - 30);
-      if (!this.reunionPlaying) this.dark.setScale(4 + Math.sin(time / 130) * 0.04); // candle flicker
+      if (!this.reunionPlaying) this.dark.setScale(4 + Math.sin(time / 130) * 0.04 - pulse * 0.25); // candle flicker; the dark closes in on each beat
       this.iagoEyes.setPosition(this.iago.x + (this.iago.flipX ? -4 : 4), this.iago.y - 56).setAlpha(0.7 + Math.sin(time / 300) * 0.3);
     }
     const off = p.x - WIDTH / 2;
@@ -632,7 +634,11 @@ export default class StageScene extends Phaser.Scene {
     const t = time - this.startedAt;
     this.creep = Math.min(1, t / (STAGE_SECONDS * 1000));
     this.jealousy = Math.min(1, (this.stage + 0.2 + this.creep * 0.7) / STAGES.length);
-    if (this.green) this.green.strength = TIER_GREEN[this.data_.tier] + this.creep * 0.06;
+    if (this.green) this.green.strength = TIER_GREEN[this.data_.tier] + this.creep * 0.06 + pulse * 0.05;
+    if (this.data_.tier >= 2 && !this.dying) { // from stage 3 his heart pounds, faster as jealousy rises
+      this.beatAt ??= time + 1500;
+      if (time >= this.beatAt) { this.lastBeat = time; this.beatAt = time + 1100 - this.jealousy * 450; sfx('beat', 0.05 + this.jealousy * 0.08); }
+    }
     const reveal = time < this.revealUntil;
     for (const l of this.ladders) {
       if (l.phantom && l.sprite?.active) {

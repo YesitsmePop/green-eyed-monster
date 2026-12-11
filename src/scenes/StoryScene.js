@@ -20,6 +20,7 @@ export default class StoryScene extends Phaser.Scene {
     const tier = Math.min(4, isEnding ? 4 : STAGES[stage].tier);
     if (isEnding) startMusic(4);
     this.cameras.main.fadeIn(500);
+    this.tableau(Math.min(stage, STAGES.length - 1), tier);
 
     // The eyes in the dark get greener as the play goes on.
     for (const x of [WIDTH / 2 - 50, WIDTH / 2 + 50]) {
@@ -30,7 +31,7 @@ export default class StoryScene extends Phaser.Scene {
     const body = this.add
       .text(WIDTH / 2, HEIGHT / 2 + 50, '', { ...FONT, fontSize: '26px', align: 'center', wordWrap: { width: WIDTH - 200 }, lineSpacing: 6 })
       .setOrigin(0.5);
-    const note = this.add.text(WIDTH / 2, HEIGHT - 110, '', { ...FONT, fontSize: '18px', fontStyle: 'italic', color: '#b8b2a0', align: 'center', wordWrap: { width: WIDTH - 200 } })
+    const note = this.add.text(WIDTH / 2, HEIGHT - 110, '', { ...FONT, fontSize: '18px', fontStyle: 'italic', color: '#b8b2a0', align: 'center', wordWrap: { width: WIDTH - 340 } }) // clears the figures at the sides
       .setOrigin(0.5);
     const hint = this.add.text(WIDTH / 2, HEIGHT - 36, 'ENTER ▸', { ...FONT, fontSize: '16px', color: '#8a8575' }).setOrigin(0.5);
     this.tweens.add({ targets: hint, alpha: 0.3, yoyo: true, repeat: -1, duration: 700 });
@@ -74,5 +75,29 @@ export default class StoryScene extends Phaser.Scene {
         else this.scene.start('Stage', { stage });
       });
     });
+  }
+
+  // A dim stage set behind the cards: that stage's backdrop drifting, Othello in a spotlight at left,
+  // Iago watching from the shadows at right (more visible as the poison takes hold), motes rising.
+  tableau(s, tier) {
+    const bg = `bg${s + 1}-far`;
+    if (this.textures.exists(bg)) {
+      const img = this.add.image(WIDTH / 2 + 30, HEIGHT / 2, bg).setScale(0.82);
+      this.tweens.add({ targets: img, x: WIDTH / 2 - 30, duration: 16000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    }
+    this.add.rectangle(0, 0, WIDTH, HEIGHT, 0x050508, 0.78).setOrigin(0);
+    const green = tier >= 2;
+    this.add.particles(0, 0, 'glow', { x: { min: 0, max: WIDTH }, y: HEIGHT + 10, lifespan: 7000, speedY: { min: -40, max: -18 },
+      speedX: { min: -8, max: 8 }, scale: { min: 0.03, max: 0.08 }, alpha: { start: 0, end: 0.6, ease: 'Sine.easeInOut' },
+      tint: green ? 0x7cff5a : 0xffc070, blendMode: 'ADD', frequency: 380 - tier * 50 });
+    const floor = HEIGHT - 26;
+    const light = (x, tint, a) => this.add.image(x, floor - 50, 'glow').setTint(tint).setBlendMode(Phaser.BlendModes.ADD).setScale(2.2, 3).setAlpha(a);
+    const fig = (key, x, flip) => this.textures.exists(key) &&
+      this.add.sprite(x, floor, key, 0).setOrigin(0.5, 1).setFlipX(flip).play(`${key}-idle`);
+    const spot = light(90, tier >= 3 ? 0x60c050 : 0xffd090, 0.3);
+    this.tweens.add({ targets: spot, alpha: 0.22, yoyo: true, repeat: -1, duration: 1400, ease: 'Sine.easeInOut' });
+    fig(`othello-t${tier}`, 90, false);
+    const iago = fig('iago-t0', WIDTH - 90, true);
+    if (iago) iago.setTint(0x404850).setAlpha(0.35 + tier * 0.15);
   }
 }
