@@ -31,6 +31,8 @@ export default class Hazards {
   land(h, plat) {
     if (h.landed) return;
     h.landed = true;
+    if (plat === h.plat) return; // the squash shrinks the body, so it "re-lands" on the same ledge: keep rolling the same way
+    h.plat = plat;
     h.dir = h.first ?? (plat.x + plat.displayWidth / 2 > h.x ? 1 : -1);
     h.first = null;
     if (h.body.velocity.y > 200) { // a heavy landing: dust and a squash
@@ -56,7 +58,7 @@ export default class Hazards {
     h.kind = kind;
     h.phase = Math.random() * 6;
     h.landed = h.scored = false;
-    h.descending = h.lastLadder = null;
+    h.descending = h.lastLadder = h.plat = null;
     h.body.setAllowGravity(kind === 'cask');
     if (this.scene.dark) {
       h.halo ??= this.scene.add.image(x, y, 'glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(15);
